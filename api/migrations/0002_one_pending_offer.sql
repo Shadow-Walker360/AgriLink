@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "offers_one_pending_per_buyer" ON "offers" USING btree ("listing_id","buyer_id") WHERE "offers"."status" = 'PENDING';
