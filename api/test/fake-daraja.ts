@@ -7,6 +7,8 @@ export interface FakeDarajaOptions {
   shortcode: string;
   passkey: string;
   till: string;
+  /** What Daraja should be asked for. Buy Goods unless a test says otherwise. */
+  transactionType?: string;
 }
 
 type PushMode = 'ok' | 'reject' | 'drop';
@@ -76,7 +78,7 @@ export class FakeDaraja {
     if (body.BusinessShortCode !== this.o.shortcode) this.problems.push('bad shortcode');
 
     if (url.startsWith('/mpesa/stkpush/v1/processrequest')) {
-      if (body.TransactionType !== 'CustomerBuyGoodsOnline') this.problems.push(`wrong transaction type ${body.TransactionType}`);
+      if (body.TransactionType !== (this.o.transactionType ?? 'CustomerBuyGoodsOnline')) this.problems.push(`wrong transaction type ${body.TransactionType}`);
       if (body.PartyB !== this.o.till) this.problems.push('PartyB is not the till');
       if (!Number.isInteger(body.Amount) || body.Amount < 1) this.problems.push(`amount must be a whole number, got ${body.Amount}`);
       if (!/^254[17]\d{8}$/.test(String(body.PhoneNumber)) || body.PartyA !== body.PhoneNumber) this.problems.push('bad phone number');

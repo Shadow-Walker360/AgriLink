@@ -9,12 +9,13 @@ Tests run the real thing: the real application, a real PostgreSQL with the real 
 | Database rules | Constraints and triggers hold even against raw SQL | `db-integrity.spec.ts` (13) |
 | Authentication and listings | Registration, sign-in, lockout, token rotation and reuse, suspension, listing lifecycle, search, versioned edits, rate limiting | `auth-listings.e2e.spec.ts` (22) |
 | Offers and orders | Negotiation history, one-pending-offer rule, stock reservation, concurrent acceptance, delivery, partial acceptance | `offers-orders.e2e.spec.ts` (14) |
-| Payments | STK Push request shape, idempotency, callbacks, verification, mismatch, late payment, housekeeping, behaviour when unconfigured | `payments.e2e.spec.ts` (22) |
+| Payments | STK Push request shape, idempotency, callbacks, verification, mismatch, late payment, housekeeping, Paybill sandbox type, behaviour when unconfigured | `payments.e2e.spec.ts` (23) |
 | Settlement and admin | Payout and refund ledger results, disputes, review queue, role access, balance check | `settlement-admin.e2e.spec.ts` (12) |
 | USSD and market | Menus, registration, selling, length limit, price statistics | `ussd-market.e2e.spec.ts` (12) |
-| Search visibility | `robots.txt`, both sitemaps, real 404s, noindex on private pages, listing page tags, escaping of seller-typed text, the site address setting | `seo.e2e.spec.ts` (14) |
+| Search visibility | `robots.txt`, both sitemaps, real 404s, noindex on private pages, listing page tags, escaping of seller-typed text, the site address setting, a staging site hidden from search | `seo.e2e.spec.ts` (15) |
+| Configuration | Environment names, what staging and production require and forbid, M-Pesa transaction type, database encryption modes | `env.spec.ts` (10) |
 
-Total: 109 tests.
+Total: 121 tests.
 
 ### The Safaricom stand-in
 

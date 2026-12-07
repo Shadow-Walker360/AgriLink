@@ -145,6 +145,30 @@ describe('listing pages for search and sharing', () => {
   });
 });
 
+describe('a staging site', () => {
+  it('tells every crawler to stay away and offers no sitemaps', async () => {
+    const dist = mkdtempSync(join(tmpdir(), 'agrilink-stage-'));
+    copyFileSync(join(__dirname, '..', '..', 'web', 'index.html'), join(dist, 'index.html'));
+    copyFileSync(join(__dirname, '..', '..', 'web', 'public', 'robots.txt'), join(dist, 'robots.txt'));
+    copyFileSync(join(__dirname, '..', '..', 'web', 'public', 'sitemap.xml'), join(dist, 'sitemap.xml'));
+    const stage = await startApp({}, { dist, siteUrl: 'https://stage.example.test', indexable: false });
+    try {
+      const robots = await stage.http().get('/robots.txt').expect(200);
+      expect(robots.text).toContain('Disallow: /');
+      expect(robots.text).not.toContain('Sitemap:');
+      expect(robots.text).not.toContain('Allow: /');
+      await stage.http().get('/sitemap.xml').expect(404);
+      await stage.http().get('/sitemap-listings.xml').expect(404);
+      for (const path of ['/', '/market', '/join', '/robots.txt']) {
+        const res = await stage.http().get(path);
+        expect(res.headers['x-robots-tag']).toBe('noindex, nofollow');
+      }
+    } finally {
+      await stage.close();
+    }
+  });
+});
+
 describe('site address setting', () => {
   const base = { DATABASE_URL: 'postgresql://x/y', JWT_SECRET: 'a'.repeat(40) };
 

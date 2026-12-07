@@ -65,7 +65,7 @@ export class MpesaClient {
       BusinessShortCode: c.shortcode,
       Password: Buffer.from(`${c.shortcode}${c.passkey}${timestamp}`).toString('base64'),
       Timestamp: timestamp,
-      TransactionType: 'CustomerBuyGoodsOnline',
+      TransactionType: c.transactionType,
       Amount: Number(input.amount),
       PartyA: input.phone.replace(/^\+/, ''),
       PartyB: c.till,

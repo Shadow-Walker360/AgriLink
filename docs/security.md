@@ -22,6 +22,7 @@ Money records (ledger, payments), personal data (name, phone, email, county, del
 | Callbacks | Secret path compared in constant time, optional source-address allowlist, stored first, success verified with Safaricom before use | [ADR 0004](adr/0004-payment-confirmation-strategy.md) |
 | Privacy between users | Public listings show the seller's name and verified status, never their phone. Phone numbers are shared between buyer and seller only after payment | `listings.service.ts`, `orders.service.ts` |
 | Audit | Immutable audit log and status history, written in the same transaction as the change | `audit.service.ts` |
+| Deployed sites | Staging and production share the same strict rules. Test switches (disabled rate limiting, a fake Safaricom address) are honoured in development and tests only. Database connections can require encryption (`DATABASE_SSL`) | `config/env.ts`, `db/pool-config.ts` |
 | Secrets | Read from the environment. The app refuses weak or missing secrets and refuses to start in production without M-Pesa settings | `config/env.ts` |
 | Error handling | Stack traces never reach clients | `all-exceptions.filter.ts` |
 | Page tags | Anything a seller typed that is written into a page's head is HTML-escaped, and tested with hostile input | `serve-web.ts` |

@@ -79,7 +79,9 @@ npm test
 | `DATABASE_URL` | yes | PostgreSQL connection string |
 | `JWT_SECRET` | yes | At least 32 random characters |
 | `PORT` | no | Defaults to 3000 |
-| `SITE_URL` | in production | Public address of the site, such as `https://agrilink.co.ke`. Drives search tags, `robots.txt` and the sitemaps |
+| `NODE_ENV` | no | `development` (default), `staging` or `production` |
+| `DATABASE_SSL` | no | `disable` (default), `require` or `verify`. Hosted databases usually need `require` |
+| `SITE_URL` | in staging and production | Public address of the site, such as `https://agrilink.co.ke`. Drives search tags, `robots.txt` and the sitemaps |
 | `TRUST_PROXY` | no | `true` when a proxy or host forwards the real visitor address |
 | `CORS_ORIGINS` | no | Leave empty: the API serves the website itself |
 | `MPESA_ENV` | for payments | `sandbox` or `production` |
@@ -112,7 +114,9 @@ Your Buy Goods till receives the money. If AgriLink holds buyers' money until de
 Create a USSD service with Africa's Talking (or a similar gateway that posts `sessionId`, `phoneNumber` and `text`) and set its callback address to
 `https://YOUR-ADDRESS/api/v1/webhooks/ussd/YOUR_USSD_SECRET`. A short code needs the operator's approval. Until then the sandbox simulator works for testing.
 
-## Putting it online without Docker
+## Putting it online
+
+The full guide is [docs/deployment.md](docs/deployment.md): a managed platform or your own Ubuntu server, a staging stage with Safaricom's sandbox, then going live. A summary follows.
 
 The app is one Node process plus PostgreSQL, so either of these works.
 

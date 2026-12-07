@@ -2,6 +2,7 @@ import { Global, Inject, Module, OnApplicationShutdown } from '@nestjs/common';
 import { drizzle, NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
 import { Env, ENV } from '../config/env';
+import { poolConfig } from './pool-config';
 import * as schema from './schema';
 
 export const PG_POOL = Symbol('PG_POOL');
@@ -17,7 +18,7 @@ export type Executor = Database | Tx;
     {
       provide: PG_POOL,
       inject: [ENV],
-      useFactory: (env: Env) => new Pool({ connectionString: env.databaseUrl, max: 10, idleTimeoutMillis: 30_000 }),
+      useFactory: (env: Env) => new Pool({ ...poolConfig(env.databaseUrl, env.databaseSsl), max: 10, idleTimeoutMillis: 30_000 }),
     },
     { provide: DB, inject: [PG_POOL], useFactory: (pool: Pool) => drizzle(pool, { schema }) },
   ],

@@ -12,4 +12,5 @@
 | [Operations](operations.md) | Deploy, back up, monitor and handle incidents |
 | [Testing](testing.md) | Run the tests and know what they do and do not prove |
 | [Development guide](development.md) | Work on the code: commands, rules, how to change things |
+| [Deployment](deployment.md) | Put it online: managed platform or your own server, staging, going live, backups, troubleshooting |
 | [Search visibility and launch](seo-and-launch.md) | Understand the SEO set-up and follow the domain and Google Search Console checklist |
