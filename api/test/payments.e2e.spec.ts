@@ -299,6 +299,31 @@ describe('housekeeping', () => {
   });
 });
 
+describe('Paybill sandbox testing', () => {
+  it('sends the transaction type it is configured with, so Safaricom\'s Paybill test shortcode can be used before going live', async () => {
+    const payBillFake = new FakeDaraja({ consumerKey: M.key, consumerSecret: M.secret, shortcode: M.shortcode, passkey: M.passkey, till: M.shortcode, transactionType: 'CustomerPayBillOnline' });
+    const url = await payBillFake.start();
+    const sandbox = await startApp({
+      MPESA_ENV: 'sandbox', MPESA_BASE_URL: url, MPESA_CONSUMER_KEY: M.key, MPESA_CONSUMER_SECRET: M.secret, MPESA_SHORTCODE: M.shortcode,
+      MPESA_TILL: M.shortcode, MPESA_PASSKEY: M.passkey, MPESA_TRANSACTION_TYPE: 'CustomerPayBillOnline',
+      MPESA_CALLBACK_BASE_URL: 'https://agrilink.example.co.ke', MPESA_CALLBACK_SECRET: M.callbackSecret,
+    });
+    try {
+      const farmer = await signUp(sandbox, 'FARMER');
+      const buyer = await signUp(sandbox, 'BUYER');
+      const l = await sandbox.http().post('/api/v1/listings').set(farmer.auth).send({ crop: 'Maize', grade: 'A', quantityKg: '500', pricePerKg: '50', county: 'Nandi', subCounty: 'Aldai' }).expect(201);
+      const o = await sandbox.http().post(`/api/v1/listings/${l.body.id}/offers`).set(buyer.auth).send({ quantityKg: '100', pricePerKg: '50', deliveryMode: 'COLLECT' }).expect(201);
+      const order = (await sandbox.http().post(`/api/v1/offers/${o.body.id}/accept`).set(farmer.auth).expect(200)).body.order;
+      await sandbox.http().post(`/api/v1/orders/${order.id}/pay`).set(buyer.auth).set('Idempotency-Key', 'paybill-test-key-1').send({}).expect(200);
+      expect(payBillFake.problems).toEqual([]);
+      expect(payBillFake.pushes[0]).toMatchObject({ TransactionType: 'CustomerPayBillOnline', PartyB: M.shortcode });
+    } finally {
+      await sandbox.close();
+      await payBillFake.stop();
+    }
+  });
+});
+
 describe('when payments are not configured', () => {
   it('refuses to take payment instead of pretending', async () => {
     const bare = await startApp({

@@ -13,7 +13,7 @@ export function configureApp(app: INestApplication, env: Env): void {
   app.use(helmet({ contentSecurityPolicy: { directives: {
           // The landing page loads its photographs from Unsplash. Everything else stays on this site.
           'img-src': ["'self'", 'data:', 'https://images.unsplash.com'],
-          'upgrade-insecure-requests': env.nodeEnv === 'production' ? [] : null,
+          'upgrade-insecure-requests': env.strict ? [] : null,
         }, } }));
   app.enableCors({ origin: env.corsOrigins.length ? env.corsOrigins : false, credentials: false });
   app.setGlobalPrefix('api/v1');

@@ -2,6 +2,21 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com). Versions follow [Semantic Versioning](https://semver.org).
 
+## [0.3.0] - 2026-12-07
+
+### Added
+
+- `staging` environment: the same strict rules as production, but it may use Safaricom's sandbox and is hidden from search engines (`robots.txt` disallows everything and every page carries `noindex`).
+- `DATABASE_SSL` (`disable`, `require`, `verify`) for hosted databases.
+- `MPESA_TRANSACTION_TYPE`, so Safaricom's Paybill sandbox shortcode can be used for staging tests. Production stays on Buy Goods.
+- The deployment guide, [docs/deployment.md](docs/deployment.md).
+- 12 more tests (121 in total).
+
+### Changed
+
+- `NODE_ENV` must now be `development`, `staging`, `production` (or `test` for the tests). Other values are refused.
+- Test switches (disabled rate limiting, a replacement Safaricom address) are now honoured in development and tests only, not in staging.
+
 ## [0.2.0] - 2026-12-06
 
 ### Added

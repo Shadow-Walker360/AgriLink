@@ -15,6 +15,8 @@ export interface WebOptions {
   dist: string;
   /** Public address of the site, for example https://agrilink.co.ke, with no trailing slash. */
   siteUrl: string;
+  /** False for a staging site: search engines are told to stay away from every page. Defaults to true. */
+  indexable?: boolean;
 }
 
 const UUID = '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}';
@@ -79,8 +81,16 @@ export function serveWebApp(app: NestExpressApplication, db: Database, opts: Web
   const readText = (name: string) => (existsSync(join(opts.dist, name)) ? withSite(readFileSync(join(opts.dist, name), 'utf8')) : null);
 
   const indexHtml = withSite(readFileSync(indexFile, 'utf8'));
-  const robots = readText('robots.txt') ?? `User-agent: *\nAllow: /\nSitemap: ${site}/sitemap.xml\n`;
-  const sitemap = readText('sitemap.xml');
+  const indexable = opts.indexable !== false;
+  const robots = indexable ? (readText('robots.txt') ?? `User-agent: *\nAllow: /\nSitemap: ${site}/sitemap.xml\n`) : 'User-agent: *\nDisallow: /\n';
+  const sitemap = indexable ? readText('sitemap.xml') : null;
+
+  if (!indexable) {
+    app.use((_req: express.Request, res: express.Response, next: express.NextFunction) => {
+      res.set('X-Robots-Tag', 'noindex, nofollow');
+      next();
+    });
+  }
 
   app.use('/robots.txt', (_req: express.Request, res: express.Response) => {
     res.type('text/plain').set('Cache-Control', 'public, max-age=3600').send(robots);
@@ -93,6 +103,7 @@ export function serveWebApp(app: NestExpressApplication, db: Database, opts: Web
 
   // Listings change all the time, so this sitemap is built from the database on each request (and cached for an hour).
   app.use('/sitemap-listings.xml', async (_req: express.Request, res: express.Response) => {
+    if (!indexable) return void res.status(404).type('text/plain').send('Not found');
     try {
       const rows = await db
         .select({ id: listings.id, updatedAt: listings.updatedAt })

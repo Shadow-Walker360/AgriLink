@@ -2,6 +2,7 @@ import '../config/load-env';
 import * as argon2 from 'argon2';
 import { Pool } from 'pg';
 import { normaliseKenyanPhone } from '../common/phone';
+import { parseDatabaseSsl, poolConfig } from './pool-config';
 
 /** Usage: npm run create-admin -- "Full Name" 0712345678 "a long password" */
 async function main() {
@@ -15,7 +16,7 @@ async function main() {
     console.error('DATABASE_URL is not set');
     process.exit(1);
   }
-  const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+  const pool = new Pool(poolConfig(process.env.DATABASE_URL, parseDatabaseSsl(process.env.DATABASE_SSL)));
   try {
     const hash = await argon2.hash(password, { type: argon2.argon2id });
     const { rows } = await pool.query(

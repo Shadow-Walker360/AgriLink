@@ -4,15 +4,16 @@ For whoever runs AgriLink. Setup on a development machine is in the [README](../
 
 ## 1. Environments
 
-| Item | Development | Production |
-|---|---|---|
-| `NODE_ENV` | `development` | `production` |
-| M-Pesa | Daraja sandbox (`MPESA_ENV=sandbox`) | Approved live credentials (`MPESA_ENV=production`) |
-| Database | `agrilink` | A separate, backed-up database |
-| HTTPS | Not needed on localhost | Required. Daraja needs a public HTTPS callback address |
-| `TRUST_PROXY` | `false` | `true` behind a proxy or hosting platform |
+| Item | Development | Staging | Production |
+|---|---|---|---|
+| `NODE_ENV` | `development` | `staging` | `production` |
+| M-Pesa | Optional | Daraja sandbox (`MPESA_ENV=sandbox`) | Approved live credentials (`MPESA_ENV=production`) |
+| Search engines | n/a | Blocked: `robots.txt` disallows everything and every page is sent with `noindex` | Allowed |
+| Database | `agrilink` | A throwaway database | A separate, backed-up database |
+| HTTPS | Not needed on localhost | Required | Required |
+| `TRUST_PROXY` | `false` | `true` behind a proxy or hosting platform | `true` behind a proxy or hosting platform |
 
-In production the server will not start unless the M-Pesa settings are present and `MPESA_ENV=production`. It also refuses a `JWT_SECRET` shorter than 32 characters.
+Staging and production enforce the same security rules: an `https://` `SITE_URL`, a strong `JWT_SECRET`, no test switches. Production additionally refuses to start without live M-Pesa settings and Buy Goods. Step by step deployment is in [deployment.md](deployment.md).
 
 ## 2. Configuration
 
