@@ -6,10 +6,12 @@ import { useAuth } from '../lib/auth';
 import { useAction, useQuery, useToast } from '../lib/hooks';
 import { useT } from '../lib/i18n';
 import type { Catalog, Farm, Listing } from '../lib/types';
+import { usePageMeta } from '../lib/seo';
 
 const positive = (v: string) => /^\d+(\.\d{1,3})?$/.test(v) && Number(v) > 0;
 
 export function Sell() {
+  usePageMeta({ title: 'List your produce | AgriLink', noindex: true });
   const { user } = useAuth();
   const { t } = useT();
   const navigate = useNavigate();

@@ -1,4 +1,5 @@
 import { INestApplication } from '@nestjs/common';
+import { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import { Pool } from 'pg';
 import request from 'supertest';
@@ -6,6 +7,8 @@ import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/app.setup';
 import { loadEnv } from '../src/config/env';
 import { runMigrations } from '../src/db/migrate';
+import { DB, Database } from '../src/db/db.module';
+import { serveWebApp, WebOptions } from '../src/web/serve-web';
 
 /** The tests drop and rebuild the whole schema, so they refuse to run against anything that is not clearly a test database. */
 export function assertTestDatabase(url: string | undefined): string {
@@ -23,7 +26,7 @@ export interface TestContext {
   close: () => Promise<void>;
 }
 
-export async function startApp(extraEnv: Record<string, string | undefined> = {}): Promise<TestContext> {
+export async function startApp(extraEnv: Record<string, string | undefined> = {}, web?: WebOptions): Promise<TestContext> {
   const url = assertTestDatabase(process.env.DATABASE_URL);
   const merged: Record<string, string | undefined> = {
     NODE_ENV: 'test',
@@ -42,6 +45,7 @@ export async function startApp(extraEnv: Record<string, string | undefined> = {}
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
   const app = moduleRef.createNestApplication();
   configureApp(app, loadEnv());
+  if (web) serveWebApp(app as NestExpressApplication, app.get<Database>(DB), web);
   await app.init();
   return {
     app,

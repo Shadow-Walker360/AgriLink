@@ -1,7 +1,7 @@
-import '@fontsource/atkinson-hyperlegible/400.css';
-import '@fontsource/atkinson-hyperlegible/700.css';
-import '@fontsource/archivo-narrow/700.css';
-import '@fontsource/saira-stencil-one/400.css';
+import '@fontsource/atkinson-hyperlegible/latin-400.css';
+import '@fontsource/atkinson-hyperlegible/latin-700.css';
+import '@fontsource/archivo-narrow/latin-700.css';
+import '@fontsource/saira-stencil-one/latin-400.css';
 import './styles.css';
 
 import { StrictMode } from 'react';

@@ -5,8 +5,10 @@ import { useQuery } from '../lib/hooks';
 import { useT } from '../lib/i18n';
 import { day, kes, kg } from '../lib/format';
 import type { Order } from '../lib/types';
+import { usePageMeta } from '../lib/seo';
 
 export function Orders() {
+  usePageMeta({ title: 'Orders | AgriLink', noindex: true });
   const { t } = useT();
   const { user } = useAuth();
   const orders = useQuery<Order[]>('/orders');
@@ -24,7 +26,7 @@ export function Orders() {
         <Empty
           title="No orders yet"
           body="An order is created when an offer is accepted."
-          action={farmer ? { to: '/my/offers', label: 'See offers' } : { to: '/', label: 'Browse produce' }}
+          action={farmer ? { to: '/my/offers', label: 'See offers' } : { to: '/market', label: 'Browse produce' }}
         />
       )}
       {orders.data && orders.data.length > 0 && (

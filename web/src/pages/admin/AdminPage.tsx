@@ -4,6 +4,7 @@ import { Empty, ErrorNotice, Loading, Pill } from '../../components/ui';
 import { post } from '../../lib/api';
 import { useAction, useQuery, useToast } from '../../lib/hooks';
 import { day, kes, when } from '../../lib/format';
+import { usePageMeta } from '../../lib/seo';
 
 interface Overview {
   users: number;
@@ -503,6 +504,7 @@ function LedgerTab() {
 /* ---------------- shell ---------------- */
 
 export function AdminPage() {
+  usePageMeta({ title: 'Administration | AgriLink', noindex: true });
   const overview = useQuery<Overview>('/admin/overview');
   const a = overview.data?.needsAttention;
   const badge = (n?: number) => (n ? <span className="badge-count">{n}</span> : null);

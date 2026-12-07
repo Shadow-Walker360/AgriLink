@@ -189,6 +189,8 @@ main {
 }
 .brand svg {
   flex: none;
+  width: 36px;
+  height: 36px;
 }
 .nav {
   display: none;

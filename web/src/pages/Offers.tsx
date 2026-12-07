@@ -7,6 +7,7 @@ import { useAction, useQuery, useToast } from '../lib/hooks';
 import { useT } from '../lib/i18n';
 import { kes, kg, price, until, ago } from '../lib/format';
 import type { Order, OfferRow } from '../lib/types';
+import { usePageMeta } from '../lib/seo';
 
 const goodsValue = (o: OfferRow) => Math.round(Number(o.quantityKg) * Number(o.pricePerKg));
 
@@ -135,6 +136,7 @@ function OfferCard({ offer, mineId, role, reload }: { offer: OfferRow; mineId: s
 }
 
 export function Offers() {
+  usePageMeta({ title: 'Offers | AgriLink', noindex: true });
   const { t } = useT();
   const { user } = useAuth();
   const offers = useQuery<OfferRow[]>('/offers');
@@ -158,7 +160,7 @@ export function Offers() {
         <Empty
           title="No offers yet"
           body={user.role === 'FARMER' ? 'When a buyer makes an offer on your produce, it will show up here.' : 'Find produce you like and make an offer. Sellers usually reply within a day.'}
-          action={user.role === 'FARMER' ? { to: '/my/listings', label: 'See my produce' } : { to: '/', label: 'Browse produce' }}
+          action={user.role === 'FARMER' ? { to: '/my/listings', label: 'See my produce' } : { to: '/market', label: 'Browse produce' }}
         />
       )}
       {needsReply.length > 0 && (

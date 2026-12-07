@@ -2,7 +2,7 @@
 
 A produce marketplace for farmers and buyers in Uasin Gishu and Nandi. Buyers see what produce really sold for, make offers, and pay by M-Pesa (Buy Goods). The farmer is paid after the buyer confirms the goods arrived. Farmers on basic phones can list and check prices over USSD.
 
-One Node process serves both the website and the API, with PostgreSQL for data. No Docker is needed.
+One Node process serves both the website (a company landing page at `/`, and the marketplace at `/market`) and the API, with PostgreSQL for data. No Docker is needed.
 
 ```
 api/    NestJS, TypeScript, PostgreSQL (Drizzle). The API, the payment logic, USSD, admin
@@ -18,6 +18,7 @@ docs/   State machines and how the money moves
 - **Admin:** pay farmers and refund buyers (recording the M-Pesa receipt), rule on disputes, review payments that could not be confirmed automatically, verify or suspend people, and see a balance check of the whole ledger.
 - **USSD:** farmers register, list produce, see their listings and orders, and check prices from any phone.
 - **English and Swahili** for the main screens.
+- **Search ready:** page titles and descriptions, share previews for WhatsApp, structured data, `robots.txt` and sitemaps. See [Search visibility and launch](docs/seo-and-launch.md) for the domain and Google Search Console checklist.
 
 ## Set up on Windows 10
 
@@ -69,7 +70,7 @@ $env:DATABASE_URL = "postgresql://postgres:YOUR_PASSWORD@localhost:5432/agrilink
 npm test
 ```
 
-95 tests cover the database rules, sign-in, listings, offers, orders, payments, settlement, disputes, admin and USSD. Close other heavy programs while they run on a 4 GB machine.
+109 tests cover the database rules, sign-in, listings, offers, orders, payments, settlement, disputes, admin and USSD. Close other heavy programs while they run on a 4 GB machine.
 
 ## Settings (`api/.env`)
 
@@ -78,6 +79,7 @@ npm test
 | `DATABASE_URL` | yes | PostgreSQL connection string |
 | `JWT_SECRET` | yes | At least 32 random characters |
 | `PORT` | no | Defaults to 3000 |
+| `SITE_URL` | in production | Public address of the site, such as `https://agrilink.co.ke`. Drives search tags, `robots.txt` and the sitemaps |
 | `TRUST_PROXY` | no | `true` when a proxy or host forwards the real visitor address |
 | `CORS_ORIGINS` | no | Leave empty: the API serves the website itself |
 | `MPESA_ENV` | for payments | `sandbox` or `production` |

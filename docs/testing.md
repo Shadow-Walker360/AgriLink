@@ -12,8 +12,9 @@ Tests run the real thing: the real application, a real PostgreSQL with the real 
 | Payments | STK Push request shape, idempotency, callbacks, verification, mismatch, late payment, housekeeping, behaviour when unconfigured | `payments.e2e.spec.ts` (22) |
 | Settlement and admin | Payout and refund ledger results, disputes, review queue, role access, balance check | `settlement-admin.e2e.spec.ts` (12) |
 | USSD and market | Menus, registration, selling, length limit, price statistics | `ussd-market.e2e.spec.ts` (12) |
+| Search visibility | `robots.txt`, both sitemaps, real 404s, noindex on private pages, listing page tags, escaping of seller-typed text, the site address setting | `seo.e2e.spec.ts` (14) |
 
-Total: 95 tests.
+Total: 109 tests.
 
 ### The Safaricom stand-in
 
@@ -52,4 +53,5 @@ Tests run one file at a time (`--runInBand`) because they share a database. The 
 - **Browser tests are not committed.** The whole journey was driven through a real browser during development (register, list, offer, counter, accept, pay, deliver, partly accept, payout, refund, books). That script is not in the repository. Add Playwright tests before relying on the interface for regression protection.
 - **No contract test against live Safaricom** and no load or soak test.
 - **No dependency or security scanning** in the repository. Run `npm audit`.
+- **The landing page photographs** are loaded from Unsplash, so they were not exercised in the development environment, which had no internet access.
 - **Accessibility** was designed in (labels, focus, contrast, large targets) and checked by eye, not by an automated audit.

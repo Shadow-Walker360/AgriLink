@@ -1,16 +1,8 @@
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
 import { useAuth } from '../lib/auth';
+import { BrandMark } from './BrandMark';
 import { useT } from '../lib/i18n';
-
-function Logo() {
-  return (
-    <svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true">
-      <rect width="64" height="64" rx="12" fill="#F0B323" />
-      <path d="M32 50V26m0 0c0-8 6-13 14-13 0 8-6 13-14 13Zm0 8c0-6-5-10-12-10 0 6 5 10 12 10Z" fill="none" stroke="#18211C" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
 
 export function Layout() {
   const { user, signOut } = useAuth();
@@ -21,7 +13,7 @@ export function Layout() {
     window.scrollTo(0, 0);
   }, [pathname]);
 
-  const links = [{ to: '/', label: t('nav.market'), end: true }];
+  const links = [{ to: '/market', label: t('nav.market'), end: true }];
   if (user?.role === 'FARMER') {
     links.push({ to: '/sell', label: t('nav.sell'), end: false }, { to: '/my/listings', label: t('nav.listings'), end: false });
   }
@@ -38,7 +30,7 @@ export function Layout() {
       <header className="topbar">
         <div className="wrap">
           <NavLink to="/" className="brand" aria-label="AgriLink home">
-            <Logo />
+            <BrandMark />
             AgriLink
           </NavLink>
           <nav className="nav" aria-label="Main">

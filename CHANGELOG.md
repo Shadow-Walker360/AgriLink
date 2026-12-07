@@ -2,6 +2,22 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com). Versions follow [Semantic Versioning](https://semver.org).
 
+## [0.2.0] - 2026-12-06
+
+### Added
+
+- Company landing page at `/`, built from the AgriLink portfolio site, with Sign in and Create account in its header and hero. The marketplace moved to `/market`.
+- Search engine readiness: page titles and descriptions, canonical addresses, Open Graph and Twitter tags, structured data (`Organization`, `WebSite`, `WebApplication`), `robots.txt`, `sitemap.xml` and a sitemap of produce for sale.
+- Titles and descriptions that follow the marketplace filters and the listing being viewed.
+- Per-listing share previews and real 404 status for unknown addresses.
+- `SITE_URL` setting, required in production.
+- A shared brand mark in the app and favicon.
+- 14 tests for the above (109 in total) and the document [Search visibility and launch](docs/seo-and-launch.md).
+
+### Changed
+
+- Signed-in buyers now go to `/market` after signing in.
+
 ## [0.1.0] - 2026-12-05
 
 First release.

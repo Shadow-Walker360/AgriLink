@@ -6,8 +6,10 @@ import { useT } from '../lib/i18n';
 import { kg, price } from '../lib/format';
 import type { Listing, OfferRow } from '../lib/types';
 import { useAuth } from '../lib/auth';
+import { usePageMeta } from '../lib/seo';
 
 export function MyListings() {
+  usePageMeta({ title: 'My produce | AgriLink', noindex: true });
   const { t } = useT();
   const { user } = useAuth();
   const toast = useToast();

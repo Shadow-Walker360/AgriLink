@@ -5,6 +5,7 @@ import { useAuth } from '../lib/auth';
 import { useQuery } from '../lib/hooks';
 import { useT } from '../lib/i18n';
 import { kg, price } from '../lib/format';
+import { usePageMeta } from '../lib/seo';
 import type { Catalog, Listing, ListingPage } from '../lib/types';
 
 const PAGE = 12;
@@ -72,6 +73,15 @@ export function Market() {
     setParams(next);
   };
   const filtered = !!(crop || county || maxPrice);
+
+  const place = county || 'Uasin Gishu and Nandi';
+  usePageMeta({
+    title: crop ? `${crop} for sale in ${place} | AgriLink Market` : county ? `Farm produce for sale in ${county} | AgriLink Market` : 'Buy farm produce in Uasin Gishu and Nandi | AgriLink Market',
+    description: crop
+      ? `Browse ${crop.toLowerCase()} for sale in ${place}. Compare asking prices with what it really sold for this month, make an offer and pay with M-Pesa Buy Goods.`
+      : `Browse farm produce for sale in ${place}. See sold prices beside asking prices, make offers directly to farmers and pay with M-Pesa Buy Goods.`,
+    path: '/market',
+  });
 
   return (
     <div className="stack" style={{ gap: 0 }}>

@@ -16,6 +16,8 @@ In production the server will not start unless the M-Pesa settings are present a
 
 ## 2. Configuration
 
+`SITE_URL` is the public address of the site (for example `https://agrilink.co.ke`). It is required in production and drives the canonical addresses, share tags, `robots.txt` and the sitemaps. Change it here when the domain changes.
+
 All settings are environment variables, listed in `api/.env.example` and the README. Real environment variables override `api/.env`. Keep secrets out of version control.
 
 ## 3. Releasing

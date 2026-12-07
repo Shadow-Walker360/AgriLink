@@ -6,12 +6,14 @@ import { useAction, useQuery } from '../lib/hooks';
 import { useT } from '../lib/i18n';
 import { looksLikePhone } from '../lib/format';
 import type { Catalog, Role } from '../lib/types';
+import { usePageMeta } from '../lib/seo';
 
 function homeFor(role: Role): string {
-  return role === 'ADMIN' ? '/admin' : role === 'FARMER' ? '/my/listings' : '/';
+  return role === 'ADMIN' ? '/admin' : role === 'FARMER' ? '/my/listings' : '/market';
 }
 
 export function SignIn() {
+  usePageMeta({ title: 'Sign in | AgriLink', noindex: true });
   const { user, signIn } = useAuth();
   const { t } = useT();
   const navigate = useNavigate();
@@ -58,6 +60,11 @@ export function SignIn() {
 }
 
 export function Join() {
+  usePageMeta({
+    title: 'Create a free AgriLink account | Farmers and buyers in Kenya',
+    description: 'Join AgriLink to sell your produce at prices you choose, or buy directly from farmers in Uasin Gishu and Nandi. It is free to join.',
+    path: '/join',
+  });
   const { user, register } = useAuth();
   const { t } = useT();
   const navigate = useNavigate();
