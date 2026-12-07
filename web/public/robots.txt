@@ -1,0 +1,14 @@
+# AgriLink crawler rules.
+# The address below is replaced with the SITE_URL setting when the server starts.
+
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /my/
+Disallow: /orders
+Disallow: /sell
+Disallow: /signin
+Disallow: /api/
+
+Sitemap: https://agrilink.co.ke/sitemap.xml
+Sitemap: https://agrilink.co.ke/sitemap-listings.xml

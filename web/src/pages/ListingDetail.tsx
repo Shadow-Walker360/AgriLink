@@ -6,6 +6,7 @@ import { useAuth } from '../lib/auth';
 import { useAction, useQuery, useToast } from '../lib/hooks';
 import { useT } from '../lib/i18n';
 import { day, kes, kg, price } from '../lib/format';
+import { usePageMeta } from '../lib/seo';
 import type { Catalog, Listing, Offer } from '../lib/types';
 
 const positive = (v: string) => /^\d+(\.\d{1,3})?$/.test(v) && Number(v) > 0;
@@ -184,6 +185,17 @@ export function ListingDetail() {
   const { data: listing, loading, error, reload } = useQuery<Listing>(id ? `/listings/${id}` : null);
   const mine = useMemo(() => listing && user && listing.sellerId === user.id, [listing, user]);
 
+  usePageMeta({
+    title: listing
+      ? `${listing.crop}, grade ${listing.grade}: KES ${price(listing.pricePerKg)} per kg in ${listing.subCounty}, ${listing.county} | AgriLink`
+      : 'Produce for sale | AgriLink',
+    description: listing
+      ? `${Number(listing.availableKg).toLocaleString('en-KE')} kg of ${listing.crop.toLowerCase()} (grade ${listing.grade}) for sale in ${listing.subCounty}, ${listing.county}. Asking KES ${price(listing.pricePerKg)} per kg. Make an offer and pay with M-Pesa.`
+      : undefined,
+    path: id ? `/listings/${id}` : undefined,
+    noindex: !listing || listing.status !== 'ACTIVE',
+  });
+
   if (loading && !listing) return <Loading />;
   if (error) return <ErrorNotice error={error.status === 404 ? 'This listing is no longer available.' : error} onRetry={reload} />;
   if (!listing) return null;
@@ -193,7 +205,7 @@ export function ListingDetail() {
   return (
     <div className="stack">
       <p>
-        <Link to="/">Back to the market</Link>
+        <Link to="/market">Back to the market</Link>
       </p>
       <div className="cols">
         <div className="stack">

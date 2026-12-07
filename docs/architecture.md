@@ -68,6 +68,7 @@ The API serves the built web app from the same process when `web/dist` exists, s
 | `admin` | Overview, users, payout approval, trial balance |
 | `market` | Sold and asking price statistics |
 | `ussd` | Stateless USSD menus |
+| `web` | Serves the built web app, `robots.txt`, the sitemaps, real 404s and per-listing page tags. See [seo-and-launch.md](seo-and-launch.md) |
 | `audit` | Audit log and status history writes |
 | `config`, `db`, `common` | Environment, connection pool, shared helpers |
 

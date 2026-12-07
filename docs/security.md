@@ -17,13 +17,14 @@ Money records (ledger, payments), personal data (name, phone, email, county, del
 | Authorisation | Every route requires a token unless marked public. Roles on every protected route. Records are checked for ownership in the service. Another person's order, offer or payment returns 404 and another person's listing returns 403 | controllers, services |
 | Input | Typed validation, unknown fields rejected, UUID parameters validated | `app.setup.ts`, DTOs |
 | Rate limiting | 120 per minute per address, 10 on sign-in and registration | `app.module.ts`, `auth.controller.ts` |
-| Transport headers | Helmet: content security policy (`script-src 'self'`), no sniffing, frame restrictions, HSTS | `app.setup.ts` |
+| Transport headers | Helmet: content security policy (`script-src 'self'`, images only from this site and Unsplash for the landing page), no sniffing, frame restrictions, HSTS | `app.setup.ts` |
 | Money integrity | Balanced, append-only ledger enforced in the database | [ADR 0003](adr/0003-double-entry-ledger-with-database-invariants.md) |
 | Callbacks | Secret path compared in constant time, optional source-address allowlist, stored first, success verified with Safaricom before use | [ADR 0004](adr/0004-payment-confirmation-strategy.md) |
 | Privacy between users | Public listings show the seller's name and verified status, never their phone. Phone numbers are shared between buyer and seller only after payment | `listings.service.ts`, `orders.service.ts` |
 | Audit | Immutable audit log and status history, written in the same transaction as the change | `audit.service.ts` |
 | Secrets | Read from the environment. The app refuses weak or missing secrets and refuses to start in production without M-Pesa settings | `config/env.ts` |
 | Error handling | Stack traces never reach clients | `all-exceptions.filter.ts` |
+| Page tags | Anything a seller typed that is written into a page's head is HTML-escaped, and tested with hostile input | `serve-web.ts` |
 | Injection | All queries are parameterised through the query builder. No string-built SQL | services |
 | Test safety | Tests refuse to run unless the database name contains "test" | `test/helpers.ts` |
 

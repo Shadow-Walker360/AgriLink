@@ -118,6 +118,18 @@ The server always answers `{ "ResultCode": 0, "ResultDesc": "Accepted" }` to a w
 |---|---|---|
 | POST /webhooks/ussd/:secret | public (secret in path) | Gateway posts `sessionId`, `serviceCode`, `phoneNumber`, `text` as a form. Replies in plain text starting `CON ` or `END `, at most 182 characters |
 
+### Files for search engines and the web app
+
+These are served at the site root, not under `/api/v1`.
+
+| Method and path | Access | Purpose |
+|---|---|---|
+| GET /robots.txt | public | Crawl rules, with the address taken from `SITE_URL` |
+| GET /sitemap.xml | public | The fixed public pages |
+| GET /sitemap-listings.xml | public | Produce that is for sale, built from the database |
+| GET /listings/:id | public | The web app, with that listing's title, description and canonical address in the page head |
+| any other web page | public | The web app. An address the app does not have answers 404 |
+
 ### Platform
 
 | Method and path | Access | Purpose |

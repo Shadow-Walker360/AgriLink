@@ -7,6 +7,7 @@ import { useAction, useQuery, useToast } from '../lib/hooks';
 import { useT } from '../lib/i18n';
 import { kes, kg, looksLikePhone, price, when } from '../lib/format';
 import type { OrderDetail, Payment } from '../lib/types';
+import { usePageMeta } from '../lib/seo';
 
 const PAY_KEY = (orderId: string) => `agrilink.payment.${orderId}`;
 const newKey = () => (crypto.randomUUID ? crypto.randomUUID() : `k${Date.now()}${Math.random().toString(16).slice(2)}`);
@@ -278,6 +279,7 @@ function Steps({ order }: { order: OrderDetail }) {
 }
 
 export function OrderDetailPage() {
+  usePageMeta({ title: 'Order | AgriLink', noindex: true });
   const { id } = useParams();
   const { user } = useAuth();
   const { data: order, loading, error, reload } = useQuery<OrderDetail>(id ? `/orders/${id}` : null);
