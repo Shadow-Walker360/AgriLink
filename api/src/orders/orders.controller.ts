@@ -19,22 +19,30 @@ export class OrdersController {
     return this.orders.getForParty(user.id, id);
   }
 
-  @Roles('BUYER') @HttpCode(200) @Post(':id/cancel')
+  @Roles('BUYER')
+  @HttpCode(200)
+  @Post(':id/cancel')
   cancel(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() dto: CancelOrderDto) {
     return this.orders.cancelUnpaid(user.id, id, dto.reason);
   }
 
-  @Roles('FARMER') @HttpCode(200) @Post(':id/dispatch')
+  @Roles('FARMER')
+  @HttpCode(200)
+  @Post(':id/dispatch')
   dispatch(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
     return this.orders.dispatch(user.id, id);
   }
 
-  @Roles('FARMER') @HttpCode(200) @Post(':id/delivered')
+  @Roles('FARMER')
+  @HttpCode(200)
+  @Post(':id/delivered')
   delivered(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() dto: DeliveredDto) {
     return this.orders.markDelivered(user.id, id, dto.deliveredKg);
   }
 
-  @Roles('BUYER') @HttpCode(200) @Post(':id/accept')
+  @Roles('BUYER')
+  @HttpCode(200)
+  @Post(':id/accept')
   accept(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() dto: AcceptDeliveryDto) {
     return this.orders.acceptDelivery(user.id, id, dto.acceptedKg);
   }

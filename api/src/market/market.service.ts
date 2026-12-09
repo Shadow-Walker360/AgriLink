@@ -22,7 +22,13 @@ export class MarketService {
     const crop = filter.crop ?? null;
     const county = filter.county ?? null;
     const { rows } = await this.db.execute<{
-      crop: string; sold_avg: string | null; sold_kg: string; sales: number; active: number; low: string | null; high: string | null;
+      crop: string;
+      sold_avg: string | null;
+      sold_kg: string;
+      sales: number;
+      active: number;
+      low: string | null;
+      high: string | null;
     }>(sql`
       with sold as (
         select o.crop_snapshot as crop,

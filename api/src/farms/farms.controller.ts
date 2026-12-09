@@ -18,7 +18,10 @@ export class FarmsController {
   @Post()
   async create(@CurrentUser() user: AuthUser, @Body() dto: CreateFarmDto) {
     return this.db.transaction(async (tx) => {
-      const [farm] = await tx.insert(farms).values({ ...dto, ownerId: user.id }).returning();
+      const [farm] = await tx
+        .insert(farms)
+        .values({ ...dto, ownerId: user.id })
+        .returning();
       await this.audit.record({ actorId: user.id, action: 'farm.created', entityType: 'farm', entityId: farm.id }, tx);
       return farm;
     });

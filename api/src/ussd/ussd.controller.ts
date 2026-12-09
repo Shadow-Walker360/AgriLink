@@ -22,7 +22,10 @@ export class UssdController {
   ) {}
 
   /** Africa's Talking posts form fields: sessionId, serviceCode, phoneNumber, text. The secret in the path keeps strangers out. */
-  @Public() @HttpCode(200) @Header('Content-Type', 'text/plain; charset=utf-8') @Post(':secret')
+  @Public()
+  @HttpCode(200)
+  @Header('Content-Type', 'text/plain; charset=utf-8')
+  @Post(':secret')
   async handle(@Param('secret') secret: string, @Body() body: Record<string, string>, @Req() req: Request): Promise<string> {
     const expected = this.env.ussdSecret;
     if (!expected || !safeEqual(secret, expected)) throw new NotFoundException();

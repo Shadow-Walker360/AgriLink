@@ -35,7 +35,11 @@ export class ListingsService {
     if (!dec(dto.quantityKg).gt(0)) throw new BadRequestException('Quantity must be more than zero');
     if (!dec(dto.pricePerKg).gt(0)) throw new BadRequestException('Price must be more than zero');
     if (dto.farmId) {
-      const [farm] = await this.db.select({ id: farms.id }).from(farms).where(and(eq(farms.id, dto.farmId), eq(farms.ownerId, sellerId))).limit(1);
+      const [farm] = await this.db
+        .select({ id: farms.id })
+        .from(farms)
+        .where(and(eq(farms.id, dto.farmId), eq(farms.ownerId, sellerId)))
+        .limit(1);
       if (!farm) throw new BadRequestException('That farm is not one of yours');
     }
     return this.db.transaction(async (tx) => {
@@ -63,14 +67,18 @@ export class ListingsService {
   }
 
   async search(q: SearchListingsDto) {
-    const conditions: SQL[] = [eq(listings.status, 'ACTIVE'), sql`${listings.quantityKg} - ${listings.reservedKg} - ${listings.soldKg} > 0`];
+    const conditions: SQL[] = [
+      eq(listings.status, 'ACTIVE'),
+      sql`${listings.quantityKg} - ${listings.reservedKg} - ${listings.soldKg} > 0`,
+    ];
     if (q.crop) conditions.push(eq(listings.crop, q.crop));
     if (q.grade) conditions.push(eq(listings.grade, q.grade));
     if (q.county) conditions.push(ilike(listings.county, q.county));
     if (q.maxPrice) conditions.push(lte(listings.pricePerKg, q.maxPrice));
     if (q.minQuantityKg) conditions.push(gte(sql`${listings.quantityKg} - ${listings.reservedKg} - ${listings.soldKg}`, q.minQuantityKg));
 
-    const order = q.sort === 'price_asc' ? asc(listings.pricePerKg) : q.sort === 'price_desc' ? desc(listings.pricePerKg) : desc(listings.publishedAt);
+    const order =
+      q.sort === 'price_asc' ? asc(listings.pricePerKg) : q.sort === 'price_desc' ? desc(listings.pricePerKg) : desc(listings.publishedAt);
     const limit = q.limit ?? 20;
     const offset = q.offset ?? 0;
     const where = and(...conditions);
@@ -84,13 +92,19 @@ export class ListingsService {
         .orderBy(order, desc(listings.id))
         .limit(limit)
         .offset(offset),
-      this.db.select({ total: sql<number>`count(*)::int` }).from(listings).where(where),
+      this.db
+        .select({ total: sql<number>`count(*)::int` })
+        .from(listings)
+        .where(where),
     ]);
     return {
       total,
       limit,
       offset,
-      items: rows.map((r) => ({ ...this.present(r.listing), seller: { name: r.sellerName, verified: r.sellerVerification === 'VERIFIED' } })),
+      items: rows.map((r) => ({
+        ...this.present(r.listing),
+        seller: { name: r.sellerName, verified: r.sellerVerification === 'VERIFIED' },
+      })),
     };
   }
 
@@ -117,7 +131,8 @@ export class ListingsService {
   /** Price and quantity edits use optimistic concurrency: the caller must send the version it last saw. */
   async update(sellerId: string, id: string, dto: UpdateListingDto) {
     const listing = await this.owned(sellerId, id);
-    if (listing.status === 'WITHDRAWN' || listing.status === 'SOLD_OUT') throw new ConflictException('This listing can no longer be edited');
+    if (listing.status === 'WITHDRAWN' || listing.status === 'SOLD_OUT')
+      throw new ConflictException('This listing can no longer be edited');
     const patch: Partial<typeof listings.$inferInsert> = { updatedAt: new Date(), version: listing.version + 1 };
     if (dto.quantityKg) {
       if (!dec(dto.quantityKg).gt(0)) throw new BadRequestException('Quantity must be more than zero');
@@ -137,7 +152,13 @@ export class ListingsService {
         .where(and(eq(listings.id, id), eq(listings.version, dto.version)))
         .returning();
       if (!updated) throw new ConflictException('This listing changed while you were editing. Reload and try again');
-      await this.audit.record({ actorId: sellerId, action: 'listing.updated', entityType: 'listing', entityId: id, metadata: { fields: Object.keys(dto) } });
+      await this.audit.record({
+        actorId: sellerId,
+        action: 'listing.updated',
+        entityType: 'listing',
+        entityId: id,
+        metadata: { fields: Object.keys(dto) },
+      });
       return this.present(updated);
     } catch (err) {
       if (isCheckViolation(err, 'listings_no_oversell')) {
@@ -150,12 +171,19 @@ export class ListingsService {
   async setStatus(sellerId: string, id: string, to: Status, reason?: string) {
     const listing = await this.owned(sellerId, id);
     if (!TRANSITIONS[listing.status].includes(to)) {
-      throw new ConflictException(`A ${listing.status.toLowerCase().replace('_', ' ')} listing cannot become ${to.toLowerCase().replace('_', ' ')}`);
+      throw new ConflictException(
+        `A ${listing.status.toLowerCase().replace('_', ' ')} listing cannot become ${to.toLowerCase().replace('_', ' ')}`,
+      );
     }
     return this.db.transaction(async (tx) => {
       const [updated] = await tx
         .update(listings)
-        .set({ status: to, updatedAt: new Date(), version: listing.version + 1, publishedAt: to === 'ACTIVE' ? new Date() : listing.publishedAt })
+        .set({
+          status: to,
+          updatedAt: new Date(),
+          version: listing.version + 1,
+          publishedAt: to === 'ACTIVE' ? new Date() : listing.publishedAt,
+        })
         .where(and(eq(listings.id, id), eq(listings.status, listing.status)))
         .returning();
       if (!updated) throw new ConflictException('This listing changed. Reload and try again');

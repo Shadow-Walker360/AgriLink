@@ -35,11 +35,15 @@ export class DisputesService {
         }
         const [dispute] = await tx.insert(disputes).values({ orderId, raisedBy: userId, reason }).returning();
         await this.orders.moveOrder(tx, order, 'DISPUTED', userId, 'dispute raised');
-        await this.audit.record({ actorId: userId, action: 'dispute.raised', entityType: 'dispute', entityId: dispute.id, metadata: { orderId } }, tx);
+        await this.audit.record(
+          { actorId: userId, action: 'dispute.raised', entityType: 'dispute', entityId: dispute.id, metadata: { orderId } },
+          tx,
+        );
         return dispute;
       });
     } catch (err) {
-      if (isUniqueViolation(err, 'disputes_one_open_per_order')) throw new ConflictException('There is already an open dispute on this order');
+      if (isUniqueViolation(err, 'disputes_one_open_per_order'))
+        throw new ConflictException('There is already an open dispute on this order');
       throw err;
     }
   }
@@ -56,14 +60,26 @@ export class DisputesService {
 
   async list(status?: 'OPEN' | 'RESOLVED') {
     const rows = await this.db
-      .select({ dispute: disputes, orderNumber: orders.orderNumber, total: orders.total, raisedByName: users.fullName, raisedByRole: users.role })
+      .select({
+        dispute: disputes,
+        orderNumber: orders.orderNumber,
+        total: orders.total,
+        raisedByName: users.fullName,
+        raisedByRole: users.role,
+      })
       .from(disputes)
       .innerJoin(orders, eq(orders.id, disputes.orderId))
       .innerJoin(users, eq(users.id, disputes.raisedBy))
       .where(status ? eq(disputes.status, status) : undefined)
       .orderBy(desc(disputes.createdAt))
       .limit(200);
-    return rows.map((r) => ({ ...r.dispute, orderNumber: r.orderNumber, orderTotal: r.total, raisedByName: r.raisedByName, raisedByRole: r.raisedByRole }));
+    return rows.map((r) => ({
+      ...r.dispute,
+      orderNumber: r.orderNumber,
+      orderTotal: r.total,
+      raisedByName: r.raisedByName,
+      raisedByRole: r.raisedByRole,
+    }));
   }
 
   async resolve(adminId: string, id: string, input: ResolveDisputeInput) {
@@ -76,7 +92,11 @@ export class DisputesService {
       if (input.outcome === 'REFUND_BUYER') {
         await this.orders.moveOrder(tx, order, 'CANCELLED', adminId, `dispute: refund buyer. ${input.note}`);
         await this.orders.releaseReservation(tx, order);
-        const [paid] = await tx.select({ id: payments.id }).from(payments).where(and(eq(payments.orderId, order.id), eq(payments.status, 'SUCCEEDED'))).limit(1);
+        const [paid] = await tx
+          .select({ id: payments.id })
+          .from(payments)
+          .where(and(eq(payments.orderId, order.id), eq(payments.status, 'SUCCEEDED')))
+          .limit(1);
         await this.refunds.queue(tx, {
           orderId: order.id,
           buyerId: order.buyerId,
@@ -93,16 +113,26 @@ export class DisputesService {
         }
         const delivered = dec(delivery.deliveredKg ?? '0');
         const accepted = dec(input.acceptedKg ?? delivered);
-        if (!accepted.gt(0) || accepted.gt(delivered)) throw new BadRequestException('Accepted quantity must be more than zero and no more than was delivered');
+        if (!accepted.gt(0) || accepted.gt(delivered))
+          throw new BadRequestException('Accepted quantity must be more than zero and no more than was delivered');
         await this.orders.finishAcceptance(tx, order, accepted.toString(), adminId);
       }
 
       const [resolved] = await tx
         .update(disputes)
-        .set({ status: 'RESOLVED', resolution: input.note, refundBuyer: input.outcome === 'REFUND_BUYER', resolvedBy: adminId, resolvedAt: new Date() })
+        .set({
+          status: 'RESOLVED',
+          resolution: input.note,
+          refundBuyer: input.outcome === 'REFUND_BUYER',
+          resolvedBy: adminId,
+          resolvedAt: new Date(),
+        })
         .where(eq(disputes.id, id))
         .returning();
-      await this.audit.record({ actorId: adminId, action: 'dispute.resolved', entityType: 'dispute', entityId: id, metadata: { outcome: input.outcome } }, tx);
+      await this.audit.record(
+        { actorId: adminId, action: 'dispute.resolved', entityType: 'dispute', entityId: id, metadata: { outcome: input.outcome } },
+        tx,
+      );
       return resolved;
     });
   }

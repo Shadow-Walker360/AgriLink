@@ -2,6 +2,22 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com). Versions follow [Semantic Versioning](https://semver.org).
 
+## [0.4.0] - 2026-12-08
+
+### Added
+
+- Unit tests next to the code they test (`api/src/**/*.spec.ts`, 118 tests) with mocked dependencies, and end-to-end tests renamed to `api/test/*.e2e-spec.ts`. 229 tests in total.
+- `DEPLOYMENT.md`, `CONTRIBUTIONS.md` (a template), a demo script and a submission checklist.
+- A README with screenshots, a features list, the advanced feature, the tech stack, setup and honest limitations.
+- A Postman collection of all 54 requests.
+- `npm run seed-demo` for labelled demo accounts and produce.
+- Prettier formatting, a GitHub Actions workflow, a pull request template and a contributing guide.
+
+### Changed
+
+- The frontend folder is now `client/` (was `web/`), and its command is `npm run dev:client`.
+- The Windows setup steps moved from the README into [docs/development.md](docs/development.md).
+
 ## [0.3.0] - 2026-12-07
 
 ### Added

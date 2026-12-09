@@ -76,7 +76,11 @@ export class MpesaClient {
     };
     const res = await this.call('/mpesa/stkpush/v1/processrequest', body);
     if (String(res.ResponseCode) !== '0' || !res.CheckoutRequestID) {
-      throw new MpesaError(String(res.ResponseDescription ?? res.errorMessage ?? 'Safaricom rejected the request'), false, String(res.ResponseCode ?? res.errorCode ?? ''));
+      throw new MpesaError(
+        String(res.ResponseDescription ?? res.errorMessage ?? 'Safaricom rejected the request'),
+        false,
+        String(res.ResponseCode ?? res.errorCode ?? ''),
+      );
     }
     return { merchantRequestId: String(res.MerchantRequestID), checkoutRequestId: String(res.CheckoutRequestID) };
   }
@@ -95,7 +99,8 @@ export class MpesaClient {
       });
     } catch (err) {
       // Daraja answers "still being processed" with an error body rather than a result code.
-      if (err instanceof MpesaError && err.code === '500.001.1001') return { status: 'PROCESSING', resultCode: err.code, resultDesc: err.message };
+      if (err instanceof MpesaError && err.code === '500.001.1001')
+        return { status: 'PROCESSING', resultCode: err.code, resultDesc: err.message };
       throw err;
     }
     const resultCode = String(res.ResultCode ?? '');
@@ -150,7 +155,12 @@ export class MpesaClient {
     const json: any = await res.json().catch(() => null);
     if (res.status === 401) this.token = null;
     if (!json) throw new MpesaError(`Unreadable response from Safaricom (status ${res.status})`, res.status >= 500);
-    if (!res.ok) throw new MpesaError(String(json.errorMessage ?? json.ResponseDescription ?? 'Safaricom error'), res.status >= 500, String(json.errorCode ?? ''));
+    if (!res.ok)
+      throw new MpesaError(
+        String(json.errorMessage ?? json.ResponseDescription ?? 'Safaricom error'),
+        res.status >= 500,
+        String(json.errorCode ?? ''),
+      );
     return json;
   }
 }

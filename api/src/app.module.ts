@@ -33,11 +33,45 @@ import { OrdersController } from './orders/orders.controller';
 import { OrdersService } from './orders/orders.service';
 
 @Module({
-  imports: [ConfigModule, DbModule, AuditModule, LedgerModule, AuthModule, ThrottlerModule.forRootAsync({
+  imports: [
+    ConfigModule,
+    DbModule,
+    AuditModule,
+    LedgerModule,
+    AuthModule,
+    ThrottlerModule.forRootAsync({
       inject: [ENV],
       useFactory: (env: Env) => ({ throttlers: [{ ttl: 60_000, limit: 120 }], skipIf: () => env.rateLimitDisabled }),
-    })],
-  controllers: [HealthController, MetaController, FarmsController, ListingsController, OffersController, OrdersController, PaymentsController, MpesaWebhookController, DisputesController, AdminController, MarketController, UssdController],
-  providers: [MarketService, UssdService, ListingsService, OffersService, OrdersService, SettlementsService, RefundsService, DisputesService, AdminService, MpesaClient, PaymentsService, PaymentsReconciler, { provide: APP_GUARD, useClass: ThrottlerGuard }],
+    }),
+  ],
+  controllers: [
+    HealthController,
+    MetaController,
+    FarmsController,
+    ListingsController,
+    OffersController,
+    OrdersController,
+    PaymentsController,
+    MpesaWebhookController,
+    DisputesController,
+    AdminController,
+    MarketController,
+    UssdController,
+  ],
+  providers: [
+    MarketService,
+    UssdService,
+    ListingsService,
+    OffersService,
+    OrdersService,
+    SettlementsService,
+    RefundsService,
+    DisputesService,
+    AdminService,
+    MpesaClient,
+    PaymentsService,
+    PaymentsReconciler,
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
+  ],
 })
 export class AppModule {}

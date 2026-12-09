@@ -14,7 +14,11 @@ async function bootstrap(): Promise<void> {
   const env = loadEnv();
   const app = await NestFactory.create<NestExpressApplication>(AppModule, { bodyParser: true });
   configureApp(app, env);
-  serveWebApp(app, app.get<Database>(DB), { dist: process.env.WEB_DIST ?? join(__dirname, '..', '..', 'web', 'dist'), siteUrl: env.siteUrl, indexable: env.indexable });
+  serveWebApp(app, app.get<Database>(DB), {
+    dist: process.env.CLIENT_DIST ?? join(__dirname, '..', '..', 'client', 'dist'),
+    siteUrl: env.siteUrl,
+    indexable: env.indexable,
+  });
   app.enableShutdownHooks();
   await app.listen(env.port, '0.0.0.0');
   new Logger('Bootstrap').log(`AgriLink API listening on port ${env.port}`);

@@ -23,28 +23,9 @@ import {
 
 export const userRole = pgEnum('user_role', ['FARMER', 'BUYER', 'ADMIN']);
 export const accountStatus = pgEnum('account_status', ['ACTIVE', 'SUSPENDED']);
-export const verificationStatus = pgEnum('verification_status', [
-  'UNVERIFIED',
-  'PENDING',
-  'VERIFIED',
-  'REJECTED',
-]);
-export const listingStatus = pgEnum('listing_status', [
-  'DRAFT',
-  'ACTIVE',
-  'PAUSED',
-  'SOLD_OUT',
-  'EXPIRED',
-  'WITHDRAWN',
-]);
-export const offerStatus = pgEnum('offer_status', [
-  'PENDING',
-  'ACCEPTED',
-  'REJECTED',
-  'COUNTERED',
-  'WITHDRAWN',
-  'EXPIRED',
-]);
+export const verificationStatus = pgEnum('verification_status', ['UNVERIFIED', 'PENDING', 'VERIFIED', 'REJECTED']);
+export const listingStatus = pgEnum('listing_status', ['DRAFT', 'ACTIVE', 'PAUSED', 'SOLD_OUT', 'EXPIRED', 'WITHDRAWN']);
+export const offerStatus = pgEnum('offer_status', ['PENDING', 'ACCEPTED', 'REJECTED', 'COUNTERED', 'WITHDRAWN', 'EXPIRED']);
 export const deliveryMode = pgEnum('delivery_mode', ['COLLECT', 'DELIVER']);
 export const orderStatus = pgEnum('order_status', [
   'AWAITING_PAYMENT',
@@ -77,12 +58,7 @@ export const deliveryStatus = pgEnum('delivery_status', [
 export const disputeStatus = pgEnum('dispute_status', ['OPEN', 'RESOLVED']);
 export const settlementStatus = pgEnum('settlement_status', ['PENDING_APPROVAL', 'COMPLETED']);
 export const refundStatus = pgEnum('refund_status', ['PENDING', 'COMPLETED']);
-export const accountType = pgEnum('ledger_account_type', [
-  'ASSET',
-  'LIABILITY',
-  'REVENUE',
-  'EXPENSE',
-]);
+export const accountType = pgEnum('ledger_account_type', ['ASSET', 'LIABILITY', 'REVENUE', 'EXPENSE']);
 
 const createdAt = () => timestamp('created_at', { withTimezone: true }).notNull().defaultNow();
 const updatedAt = () => timestamp('updated_at', { withTimezone: true }).notNull().defaultNow();
@@ -226,7 +202,9 @@ export const offers = pgTable(
     index('offers_listing_idx').on(t.listingId, t.status),
     index('offers_buyer_idx').on(t.buyerId),
     index('offers_seller_idx').on(t.sellerId),
-    uniqueIndex('offers_one_pending_per_buyer').on(t.listingId, t.buyerId).where(sql`${t.status} = 'PENDING'`),
+    uniqueIndex('offers_one_pending_per_buyer')
+      .on(t.listingId, t.buyerId)
+      .where(sql`${t.status} = 'PENDING'`),
     check('offers_quantity_positive', sql`${t.quantityKg} > 0`),
     check('offers_price_positive', sql`${t.pricePerKg} > 0`),
     check('offers_parties_differ', sql`${t.buyerId} <> ${t.sellerId}`),
@@ -275,7 +253,10 @@ export const orders = pgTable(
     index('orders_seller_idx').on(t.sellerId),
     index('orders_status_idx').on(t.status),
     check('orders_parties_differ', sql`${t.buyerId} <> ${t.sellerId}`),
-    check('orders_amounts_valid', sql`${t.quantityKg} > 0 AND ${t.subtotal} > 0 AND ${t.platformFee} >= 0 AND ${t.total} = ${t.subtotal} + ${t.platformFee}`),
+    check(
+      'orders_amounts_valid',
+      sql`${t.quantityKg} > 0 AND ${t.subtotal} > 0 AND ${t.platformFee} >= 0 AND ${t.total} = ${t.subtotal} + ${t.platformFee}`,
+    ),
   ],
 );
 
@@ -380,7 +361,10 @@ export const settlements = pgTable(
   },
   (t) => [
     uniqueIndex('settlements_order_key').on(t.orderId),
-    check('settlements_amounts_valid', sql`${t.grossAmount} >= 0 AND ${t.feeAmount} >= 0 AND ${t.netAmount} = ${t.grossAmount} - ${t.feeAmount}`),
+    check(
+      'settlements_amounts_valid',
+      sql`${t.grossAmount} >= 0 AND ${t.feeAmount} >= 0 AND ${t.netAmount} = ${t.grossAmount} - ${t.feeAmount}`,
+    ),
   ],
 );
 
@@ -476,7 +460,9 @@ export const disputes = pgTable(
   },
   (t) => [
     index('disputes_order_idx').on(t.orderId),
-    uniqueIndex('disputes_one_open_per_order').on(t.orderId).where(sql`${t.status} = 'OPEN'`),
+    uniqueIndex('disputes_one_open_per_order')
+      .on(t.orderId)
+      .where(sql`${t.status} = 'OPEN'`),
   ],
 );
 

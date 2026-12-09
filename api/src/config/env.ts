@@ -52,7 +52,8 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
   const jwtSecret = source.JWT_SECRET;
   const problems: string[] = [];
 
-  if (!['development', 'test', 'staging', 'production'].includes(nodeEnv)) problems.push('NODE_ENV must be development, staging or production');
+  if (!['development', 'test', 'staging', 'production'].includes(nodeEnv))
+    problems.push('NODE_ENV must be development, staging or production');
   if (!databaseUrl) problems.push('DATABASE_URL is required');
   let databaseSsl: DatabaseSsl = 'disable';
   try {
@@ -62,17 +63,29 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
   }
   if (!jwtSecret) problems.push('JWT_SECRET is required');
   else if (jwtSecret.length < 32) problems.push('JWT_SECRET must be at least 32 characters');
-  const mpesaKeys = ['MPESA_CONSUMER_KEY', 'MPESA_CONSUMER_SECRET', 'MPESA_SHORTCODE', 'MPESA_TILL', 'MPESA_PASSKEY', 'MPESA_CALLBACK_BASE_URL', 'MPESA_CALLBACK_SECRET'];
+  const mpesaKeys = [
+    'MPESA_CONSUMER_KEY',
+    'MPESA_CONSUMER_SECRET',
+    'MPESA_SHORTCODE',
+    'MPESA_TILL',
+    'MPESA_PASSKEY',
+    'MPESA_CALLBACK_BASE_URL',
+    'MPESA_CALLBACK_SECRET',
+  ];
   const mpesaMissing = mpesaKeys.filter((k) => !source[k]);
   if (nodeEnv === 'production' && mpesaMissing.length > 0) problems.push(`M-Pesa is not configured: ${mpesaMissing.join(', ')}`);
-  if (source.MPESA_CALLBACK_SECRET && source.MPESA_CALLBACK_SECRET.length < 24) problems.push('MPESA_CALLBACK_SECRET must be at least 24 characters');
+  if (source.MPESA_CALLBACK_SECRET && source.MPESA_CALLBACK_SECRET.length < 24)
+    problems.push('MPESA_CALLBACK_SECRET must be at least 24 characters');
   if (nodeEnv === 'production' && source.MPESA_ENV !== 'production') problems.push('MPESA_ENV must be "production" in production');
   const siteUrl = (source.SITE_URL ?? 'https://agrilink.co.ke').trim().replace(/\/+$/, '');
   if (!/^https?:\/\/[^\s/]+$/.test(siteUrl)) problems.push('SITE_URL must look like https://yourdomain.co.ke, with no path');
-  if (strict && (!source.SITE_URL || !siteUrl.startsWith('https://'))) problems.push(`SITE_URL is required in ${nodeEnv} and must start with https://`);
+  if (strict && (!source.SITE_URL || !siteUrl.startsWith('https://')))
+    problems.push(`SITE_URL is required in ${nodeEnv} and must start with https://`);
   const mpesaType = source.MPESA_TRANSACTION_TYPE ?? 'CustomerBuyGoodsOnline';
-  if (mpesaType !== 'CustomerBuyGoodsOnline' && mpesaType !== 'CustomerPayBillOnline') problems.push('MPESA_TRANSACTION_TYPE must be CustomerBuyGoodsOnline or CustomerPayBillOnline');
-  if (nodeEnv === 'production' && mpesaType !== 'CustomerBuyGoodsOnline') problems.push('MPESA_TRANSACTION_TYPE must be CustomerBuyGoodsOnline in production (your till is a Buy Goods till)');
+  if (mpesaType !== 'CustomerBuyGoodsOnline' && mpesaType !== 'CustomerPayBillOnline')
+    problems.push('MPESA_TRANSACTION_TYPE must be CustomerBuyGoodsOnline or CustomerPayBillOnline');
+  if (nodeEnv === 'production' && mpesaType !== 'CustomerBuyGoodsOnline')
+    problems.push('MPESA_TRANSACTION_TYPE must be CustomerBuyGoodsOnline in production (your till is a Buy Goods till)');
   if (source.USSD_SECRET && source.USSD_SECRET.length < 24) problems.push('USSD_SECRET must be at least 24 characters');
   if (problems.length > 0) {
     throw new Error(`Invalid environment: ${problems.join('; ')}`);
@@ -88,7 +101,10 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
     jwtSecret: jwtSecret as string,
     accessTtlSeconds: Number(source.ACCESS_TTL_SECONDS ?? 900),
     refreshTtlDays: Number(source.REFRESH_TTL_DAYS ?? 30),
-    corsOrigins: (source.CORS_ORIGINS ?? '').split(',').map((s) => s.trim()).filter(Boolean),
+    corsOrigins: (source.CORS_ORIGINS ?? '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean),
     trustProxy: source.TRUST_PROXY === 'true',
     // Honoured in development and tests only, so a stray variable can never switch protection off in a deployed site.
     jobsEnabled: nodeEnv !== 'test' && source.JOBS_ENABLED !== 'false',
@@ -96,7 +112,10 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
     mpesa: mpesaMissing.length > 0 ? null : buildMpesa(source, strict, mpesaType as MpesaTransactionType),
     siteUrl,
     ussdSecret: source.USSD_SECRET || null,
-    ussdAllowedIps: (source.USSD_ALLOWED_IPS ?? '').split(',').map((s) => s.trim()).filter(Boolean),
+    ussdAllowedIps: (source.USSD_ALLOWED_IPS ?? '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean),
     rateLimitDisabled: !strict && source.RATE_LIMIT_DISABLED === 'true',
   };
 }
@@ -115,6 +134,9 @@ function buildMpesa(source: NodeJS.ProcessEnv, strict: boolean, transactionType:
     passkey: source.MPESA_PASSKEY as string,
     callbackUrl: `${(source.MPESA_CALLBACK_BASE_URL as string).replace(/\/+$/, '')}/api/v1/webhooks/mpesa/${source.MPESA_CALLBACK_SECRET}`,
     callbackSecret: source.MPESA_CALLBACK_SECRET as string,
-    allowedCallbackIps: (source.MPESA_CALLBACK_IPS ?? '').split(',').map((s) => s.trim()).filter(Boolean),
+    allowedCallbackIps: (source.MPESA_CALLBACK_IPS ?? '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean),
   };
 }

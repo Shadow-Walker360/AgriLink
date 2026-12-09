@@ -14,8 +14,14 @@ export class PaymentsController {
   constructor(private readonly payments: PaymentsService) {}
 
   /** Sends an M-Pesa prompt to the buyer's phone. */
-  @HttpCode(200) @Post('orders/:id/pay')
-  pay(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Headers('idempotency-key') key: string | undefined, @Body() dto: PayDto) {
+  @HttpCode(200)
+  @Post('orders/:id/pay')
+  pay(
+    @CurrentUser() user: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Headers('idempotency-key') key: string | undefined,
+    @Body() dto: PayDto,
+  ) {
     return this.payments.initiate(user.id, id, key, dto.phone);
   }
 

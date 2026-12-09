@@ -21,7 +21,16 @@ export class OrdersService {
   /** Creates an order from an accepted offer and reserves the stock. Must run inside the caller's transaction. */
   async createFromOffer(
     tx: Tx,
-    input: { offerId: string; listingId: string; buyerId: string; sellerId: string; quantityKg: string; pricePerKg: string; deliveryMode: 'COLLECT' | 'DELIVER'; deliveryLocation: string | null },
+    input: {
+      offerId: string;
+      listingId: string;
+      buyerId: string;
+      sellerId: string;
+      quantityKg: string;
+      pricePerKg: string;
+      deliveryMode: 'COLLECT' | 'DELIVER';
+      deliveryLocation: string | null;
+    },
     actorId: string,
   ): Promise<OrderRow> {
     const [listing] = await tx.select().from(listings).where(eq(listings.id, input.listingId)).for('update').limit(1);
@@ -64,7 +73,10 @@ export class OrdersService {
       .returning();
     await tx.insert(deliveries).values({ orderId: order.id });
     await this.audit.recordTransition('order', order.id, null, 'AWAITING_PAYMENT', actorId, 'offer accepted', tx);
-    await this.audit.record({ actorId, action: 'order.created', entityType: 'order', entityId: order.id, metadata: { offerId: input.offerId } }, tx);
+    await this.audit.record(
+      { actorId, action: 'order.created', entityType: 'order', entityId: order.id, metadata: { offerId: input.offerId } },
+      tx,
+    );
     return order;
   }
 
@@ -98,7 +110,11 @@ export class OrdersService {
     return this.db.transaction(async (tx) => {
       const order = await this.lock(tx, id);
       if (order.buyerId !== userId) throw new ForbiddenException('Only the buyer can cancel an unpaid order');
-      const active = await tx.select({ id: payments.id }).from(payments).where(and(eq(payments.orderId, id), or(eq(payments.status, 'CREATED'), eq(payments.status, 'PENDING')))).limit(1);
+      const active = await tx
+        .select({ id: payments.id })
+        .from(payments)
+        .where(and(eq(payments.orderId, id), or(eq(payments.status, 'CREATED'), eq(payments.status, 'PENDING'))))
+        .limit(1);
       if (active.length > 0) throw new ConflictException('A payment is in progress for this order. Wait a minute and try again');
       await this.cancelAndRelease(tx, order, userId, reason ?? 'cancelled by buyer');
       return this.reload(tx, id);
@@ -107,7 +123,8 @@ export class OrdersService {
 
   /** Used by the payment-expiry job as well as buyer cancellation. */
   async cancelAndRelease(tx: Tx, order: OrderRow, actorId: string | null, reason: string): Promise<void> {
-    if (order.status !== 'AWAITING_PAYMENT') throw new ConflictException('Only an order that is still awaiting payment can be cancelled this way');
+    if (order.status !== 'AWAITING_PAYMENT')
+      throw new ConflictException('Only an order that is still awaiting payment can be cancelled this way');
     await this.moveOrder(tx, order, 'CANCELLED', actorId, reason);
     await this.releaseReservation(tx, order);
   }
@@ -131,7 +148,10 @@ export class OrdersService {
       if (order.status !== 'IN_FULFILMENT') throw new ConflictException('This order is not out for delivery');
       if (dec(deliveredKg).gt(order.quantityKg)) throw new BadRequestException('You cannot deliver more than was ordered');
       await this.moveDelivery(tx, id, 'DELIVERED', { deliveredAt: new Date(), deliveredKg: toQty(deliveredKg) });
-      await this.audit.record({ actorId: sellerId, action: 'order.delivered', entityType: 'order', entityId: id, metadata: { deliveredKg } }, tx);
+      await this.audit.record(
+        { actorId: sellerId, action: 'order.delivered', entityType: 'order', entityId: id, metadata: { deliveredKg } },
+        tx,
+      );
       return this.reload(tx, id);
     });
   }
@@ -147,7 +167,8 @@ export class OrdersService {
 
       const delivered = dec(delivery.deliveredKg ?? '0');
       const accepted = dec(acceptedKg ?? delivered);
-      if (!accepted.gt(0)) throw new BadRequestException('Accepted quantity must be more than zero. To reject the delivery, raise a dispute');
+      if (!accepted.gt(0))
+        throw new BadRequestException('Accepted quantity must be more than zero. To reject the delivery, raise a dispute');
       if (accepted.gt(delivered)) throw new BadRequestException('You cannot accept more than was delivered');
 
       await this.finishAcceptance(tx, order, accepted.toString(), buyerId);
@@ -171,7 +192,13 @@ export class OrdersService {
     const exhausted = dec(listing.quantityKg).minus(sold).minus(reserved).lte(0) && reserved.lte(0);
     await tx
       .update(listings)
-      .set({ soldKg: toQty(sold), reservedKg: toQty(reserved), status: exhausted ? 'SOLD_OUT' : listing.status, version: listing.version + 1, updatedAt: new Date() })
+      .set({
+        soldKg: toQty(sold),
+        reservedKg: toQty(reserved),
+        status: exhausted ? 'SOLD_OUT' : listing.status,
+        version: listing.version + 1,
+        updatedAt: new Date(),
+      })
       .where(eq(listings.id, listing.id));
     await this.settlements.createFor(tx, order, toQty(accepted));
   }
@@ -186,7 +213,9 @@ export class OrdersService {
 
   async moveOrder(tx: Executor, order: OrderRow, to: OrderStatus, actorId: string | null, reason?: string): Promise<void> {
     if (!canMove(ORDER_TRANSITIONS, order.status as OrderStatus, to)) {
-      throw new ConflictException(`An order that is ${order.status.toLowerCase().replace('_', ' ')} cannot become ${to.toLowerCase().replace('_', ' ')}`);
+      throw new ConflictException(
+        `An order that is ${order.status.toLowerCase().replace('_', ' ')} cannot become ${to.toLowerCase().replace('_', ' ')}`,
+      );
     }
     const updated = await tx
       .update(orders)
@@ -197,12 +226,20 @@ export class OrdersService {
     await this.audit.recordTransition('order', order.id, order.status, to, actorId, reason, tx);
   }
 
-  async moveDelivery(tx: Executor, orderId: string, to: DeliveryStatus, patch: Partial<typeof deliveries.$inferInsert> = {}): Promise<void> {
+  async moveDelivery(
+    tx: Executor,
+    orderId: string,
+    to: DeliveryStatus,
+    patch: Partial<typeof deliveries.$inferInsert> = {},
+  ): Promise<void> {
     const [current] = await tx.select().from(deliveries).where(eq(deliveries.orderId, orderId)).for('update').limit(1);
     if (!canMove(DELIVERY_TRANSITIONS, current.status as DeliveryStatus, to)) {
       throw new ConflictException(`Delivery cannot move from ${current.status.toLowerCase()} to ${to.toLowerCase()}`);
     }
-    await tx.update(deliveries).set({ ...patch, status: to, updatedAt: new Date() }).where(eq(deliveries.id, current.id));
+    await tx
+      .update(deliveries)
+      .set({ ...patch, status: to, updatedAt: new Date() })
+      .where(eq(deliveries.id, current.id));
     await this.audit.recordTransition('delivery', current.id, current.status, to, null, undefined, tx);
   }
 

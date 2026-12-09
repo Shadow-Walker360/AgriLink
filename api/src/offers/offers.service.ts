@@ -78,7 +78,14 @@ export class OffersService {
       .innerJoin(seller, eq(seller.id, offers.sellerId))
       .where(listingId ? and(mine, eq(offers.listingId, listingId)) : mine)
       .orderBy(desc(offers.createdAt));
-    return rows.map((r) => ({ ...r.offer, crop: r.crop, grade: r.grade, askingPricePerKg: r.askingPricePerKg, buyerName: r.buyerName, sellerName: r.sellerName }));
+    return rows.map((r) => ({
+      ...r.offer,
+      crop: r.crop,
+      grade: r.grade,
+      askingPricePerKg: r.askingPricePerKg,
+      buyerName: r.buyerName,
+      sellerName: r.sellerName,
+    }));
   }
 
   async thread(userId: string, offerId: string) {
@@ -208,7 +215,8 @@ export class OffersService {
   private async lockPendingForResponder(tx: Tx, userId: string, id: string): Promise<OfferRow> {
     const offer = await this.lockOffer(tx, id);
     if (offer.buyerId !== userId && offer.sellerId !== userId) throw new NotFoundException('Offer not found');
-    if (offer.proposedBy === userId) throw new ForbiddenException('You made this offer. Wait for the other side to respond, or withdraw it');
+    if (offer.proposedBy === userId)
+      throw new ForbiddenException('You made this offer. Wait for the other side to respond, or withdraw it');
     this.assertWaiting(offer);
     return offer;
   }

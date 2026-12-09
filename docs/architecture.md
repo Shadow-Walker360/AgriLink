@@ -45,12 +45,12 @@ External systems: Safaricom Daraja (STK Push, STK query, callback) and a USSD ga
 
 | Component | Location | Responsibility |
 |---|---|---|
-| Web app | `web/` | React single-page app: market, listings, offers, orders, payment, admin. English and Swahili |
+| Web app | `client/` | React single-page app: market, listings, offers, orders, payment, admin. English and Swahili |
 | API | `api/src` | Domain rules, authentication, payment flow, ledger, admin, USSD |
 | Database | PostgreSQL | System of record. Enforces the invariants that must never break |
 | Migrations | `api/migrations` | Versioned SQL, applied in order by `npm run migrate` |
 
-The API serves the built web app from the same process when `web/dist` exists, so there is one thing to deploy and no cross-origin traffic. See [ADR 0002](adr/0002-single-deployable-modular-monolith.md).
+The API serves the built web app from the same process when `client/dist` exists, so there is one thing to deploy and no cross-origin traffic. See [ADR 0002](adr/0002-single-deployable-modular-monolith.md).
 
 ### Server modules
 

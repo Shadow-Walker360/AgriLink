@@ -4,15 +4,25 @@
   "private": true,
   "description": "AgriLink: a farm-produce marketplace for Uasin Gishu and Nandi, with M-Pesa Buy Goods payments and USSD for farmers on basic phones",
   "scripts": {
-    "setup": "npm --prefix api ci && npm --prefix web ci",
-    "build": "npm --prefix web run build && npm --prefix api run build",
+    "setup": "npm --prefix api ci && npm --prefix client ci",
+    "build": "npm --prefix client run build && npm --prefix api run build",
     "migrate": "npm --prefix api run migrate",
     "create-admin": "npm --prefix api run create-admin:prod --",
     "start": "npm --prefix api start",
     "dev:api": "npm --prefix api run dev",
-    "dev:web": "npm --prefix web run dev",
+    "dev:client": "npm --prefix client run dev",
     "test": "npm --prefix api test",
-    "typecheck": "npm --prefix api run typecheck && npm --prefix web run typecheck"
+    "typecheck": "npm --prefix api run typecheck && npm --prefix client run typecheck",
+    "format": "prettier --write \"api/{src,test}/**/*.ts\" \"client/src/**/*.{ts,tsx,css}\" \"api/*.ts\" \"client/*.ts\"",
+    "format:check": "prettier --check \"api/{src,test}/**/*.ts\" \"client/src/**/*.{ts,tsx,css}\" \"api/*.ts\" \"client/*.ts\"",
+    "test:unit": "npm --prefix api run test:unit",
+    "test:e2e": "npm --prefix api run test:e2e",
+    "seed-demo": "npm --prefix api run seed-demo:prod --"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.2"
+  }
 }

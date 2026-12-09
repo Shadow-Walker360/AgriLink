@@ -17,12 +17,21 @@ export class AdminService {
 
   async overview() {
     const count = async (table: any, where?: any) => {
-      const [r] = await this.db.select({ n: sql<number>`count(*)::int` }).from(table).where(where);
+      const [r] = await this.db
+        .select({ n: sql<number>`count(*)::int` })
+        .from(table)
+        .where(where);
       return r.n;
     };
-    const byStatus = await this.db.select({ status: orders.status, n: sql<number>`count(*)::int` }).from(orders).groupBy(orders.status);
+    const byStatus = await this.db
+      .select({ status: orders.status, n: sql<number>`count(*)::int` })
+      .from(orders)
+      .groupBy(orders.status);
     const [volume] = await this.db
-      .select({ gmv: sql<string>`coalesce(sum(${orders.subtotal}), 0)::text`, fees: sql<string>`coalesce(sum(${orders.platformFee}), 0)::text` })
+      .select({
+        gmv: sql<string>`coalesce(sum(${orders.subtotal}), 0)::text`,
+        fees: sql<string>`coalesce(sum(${orders.platformFee}), 0)::text`,
+      })
       .from(orders)
       .where(or(eq(orders.status, 'FULFILLED'), eq(orders.status, 'CLOSED')));
     return {
@@ -45,7 +54,17 @@ export class AdminService {
     if (q.role) conditions.push(eq(users.role, q.role));
     if (q.search) conditions.push(or(ilike(users.fullName, `%${q.search}%`), ilike(users.phone, `%${q.search}%`)));
     return this.db
-      .select({ id: users.id, fullName: users.fullName, phone: users.phone, email: users.email, role: users.role, status: users.status, verification: users.verification, county: users.county, createdAt: users.createdAt })
+      .select({
+        id: users.id,
+        fullName: users.fullName,
+        phone: users.phone,
+        email: users.email,
+        role: users.role,
+        status: users.status,
+        verification: users.verification,
+        county: users.county,
+        createdAt: users.createdAt,
+      })
       .from(users)
       .where(and(...conditions))
       .orderBy(desc(users.createdAt))
@@ -56,7 +75,11 @@ export class AdminService {
     const [target] = await this.db.select().from(users).where(eq(users.id, userId)).limit(1);
     if (!target) throw new NotFoundException('User not found');
     if (target.role === 'ADMIN' && change.status === 'SUSPENDED') throw new ConflictException('Administrators cannot be suspended here');
-    const [updated] = await this.db.update(users).set({ ...change, updatedAt: new Date() }).where(eq(users.id, userId)).returning();
+    const [updated] = await this.db
+      .update(users)
+      .set({ ...change, updatedAt: new Date() })
+      .where(eq(users.id, userId))
+      .returning();
     await this.audit.record({ actorId: adminId, action: 'user.updated_by_admin', entityType: 'user', entityId: userId, metadata: change });
     return { id: updated.id, status: updated.status, verification: updated.verification };
   }
@@ -85,7 +108,10 @@ export class AdminService {
       .groupBy(ledgerAccounts.code, ledgerAccounts.type)
       .orderBy(ledgerAccounts.code);
     const [totals] = await this.db
-      .select({ debit: sql<string>`coalesce(sum(${journalLines.debit}), 0)::text`, credit: sql<string>`coalesce(sum(${journalLines.credit}), 0)::text` })
+      .select({
+        debit: sql<string>`coalesce(sum(${journalLines.debit}), 0)::text`,
+        credit: sql<string>`coalesce(sum(${journalLines.credit}), 0)::text`,
+      })
       .from(journalLines);
     return { accounts: rows, totalDebit: totals.debit, totalCredit: totals.credit, balanced: totals.debit === totals.credit };
   }

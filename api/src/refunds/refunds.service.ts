@@ -15,7 +15,10 @@ export class RefundsService {
   ) {}
 
   /** Moves money the platform holds for an order into "owed to buyer" and queues the refund for payout. */
-  async queue(tx: Tx, input: { orderId: string; buyerId: string; paymentId?: string; amount: string; reason: string; reference: string; orderNumber: string }) {
+  async queue(
+    tx: Tx,
+    input: { orderId: string; buyerId: string; paymentId?: string; amount: string; reason: string; reference: string; orderNumber: string },
+  ) {
     await this.ledger.post(tx, {
       reference: `${input.reference}:refund-accrual`,
       type: 'REFUND_ACCRUED',
@@ -36,7 +39,10 @@ export class RefundsService {
       .insert(refunds)
       .values({ orderId: input.orderId, buyerId: input.buyerId, paymentId: input.paymentId, amount: input.amount, reason: input.reason })
       .returning();
-    await this.audit.record({ action: 'refund.queued', entityType: 'refund', entityId: row.id, metadata: { orderId: input.orderId, amount: input.amount } }, tx);
+    await this.audit.record(
+      { action: 'refund.queued', entityType: 'refund', entityId: row.id, metadata: { orderId: input.orderId, amount: input.amount } },
+      tx,
+    );
     return row;
   }
 
@@ -76,9 +82,15 @@ export class RefundsService {
       });
       if (refund.paymentId) {
         // A payment that arrived after its order was cancelled is fully returned once the refund is paid.
-        await tx.update(payments).set({ status: 'REFUNDED', updatedAt: new Date() }).where(and(eq(payments.id, refund.paymentId), eq(payments.status, 'REFUND_PENDING')));
+        await tx
+          .update(payments)
+          .set({ status: 'REFUNDED', updatedAt: new Date() })
+          .where(and(eq(payments.id, refund.paymentId), eq(payments.status, 'REFUND_PENDING')));
       }
-      await this.audit.record({ actorId: adminId, action: 'refund.completed', entityType: 'refund', entityId: id, metadata: { payoutReference } }, tx);
+      await this.audit.record(
+        { actorId: adminId, action: 'refund.completed', entityType: 'refund', entityId: id, metadata: { payoutReference } },
+        tx,
+      );
       return done;
     });
   }

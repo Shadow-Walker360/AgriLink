@@ -67,6 +67,11 @@ Test a restore before launch and then monthly. A backup that has never been rest
 5. **Payments to review:** confirm only with a matching entry on the till statement (same amount and phone).
 6. **Books:** confirm they balance. Compare `MPESA_CLEARING` with the till balance after your payouts. Investigate any difference before paying out more.
 
+## 6a. Setting up USSD
+
+Create a USSD service with Africa's Talking (or a gateway that posts `sessionId`, `phoneNumber` and `text`) and set its callback address to
+`https://YOUR-ADDRESS/api/v1/webhooks/ussd/YOUR_USSD_SECRET`. The secret is the `USSD_SECRET` setting. A short code needs the operator's approval; until then the gateway's sandbox simulator works for testing.
+
 ## 7. Incidents
 
 | Symptom | Likely cause and action |

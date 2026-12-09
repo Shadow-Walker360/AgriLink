@@ -4,13 +4,13 @@
 
 | Area | What was done | Where |
 |---|---|---|
-| Page title and description | Optimised for the home page. Each public page then sets its own as the visitor browses | `web/index.html`, `web/src/lib/seo.ts` |
+| Page title and description | Optimised for the home page. Each public page then sets its own as the visitor browses | `client/index.html`, `client/src/lib/seo.ts` |
 | Crawl rules | `index, follow` on public pages. `noindex` on sign-in, selling, offers, orders and admin, both in the page and as a server header | `seo.ts`, `api/src/web/serve-web.ts` |
 | Canonical address | One per page. Filters on the marketplace all point to `/market`, so they do not compete with each other | `seo.ts` |
-| Share previews | Open Graph and Twitter tags with a 1200 by 630 image, so links look right on WhatsApp, Facebook and X | `web/index.html`, `web/public/og-image.png` |
-| Structured data | `Organization`, `WebSite` and `WebApplication` as JSON-LD | `web/index.html` |
-| `robots.txt` | Allows public pages, blocks private ones, lists both sitemaps | `web/public/robots.txt` |
-| `sitemap.xml` | The fixed public pages | `web/public/sitemap.xml` |
+| Share previews | Open Graph and Twitter tags with a 1200 by 630 image, so links look right on WhatsApp, Facebook and X | `client/index.html`, `client/public/og-image.png` |
+| Structured data | `Organization`, `WebSite` and `WebApplication` as JSON-LD | `client/index.html` |
+| `robots.txt` | Allows public pages, blocks private ones, lists both sitemaps | `client/public/robots.txt` |
+| `sitemap.xml` | The fixed public pages | `client/public/sitemap.xml` |
 | `sitemap-listings.xml` | Built from the database: only produce that is for sale | `api/src/web/serve-web.ts` |
 | Real 404s | An address the app does not have returns status 404, not a blank page with status 200 | `serve-web.ts` |
 | Listing share previews | Each listing page is served with its own title, description and canonical address, so a listing shared on WhatsApp shows that listing | `serve-web.ts` |
@@ -50,9 +50,9 @@ Nothing needs changing in code. Choose one name, for example `agrilink.co.ke`, a
 |---|---|---|
 | `SITE_URL=https://yourdomain.co.ke` | `api/.env`, or your host's settings | Canonical addresses, share tags, structured data, `robots.txt`, both sitemaps |
 | `MPESA_CALLBACK_BASE_URL=https://yourdomain.co.ke` | the same place | Daraja must reach your callback. Update it in the Daraja portal too |
-| `CONTACT_EMAIL` | `web/src/lib/site.ts`, then rebuild | The landing page enquiry form and the contact line |
-| Landing photographs | `web/src/pages/Landing.tsx` | Optional but recommended: your own photos |
-| `lastmod` dates | `web/public/sitemap.xml` | Update when the landing page content changes |
+| `CONTACT_EMAIL` | `client/src/lib/site.ts`, then rebuild | The landing page enquiry form and the contact line |
+| Landing photographs | `client/src/pages/Landing.tsx` | Optional but recommended: your own photos |
+| `lastmod` dates | `client/public/sitemap.xml` | Update when the landing page content changes |
 
 Restart the server after changing settings, and rebuild (`npm run build`) after changing `site.ts`.
 
@@ -69,7 +69,7 @@ Open these in a browser and confirm the new domain appears, not `agrilink.co.ke`
 
 1. Go to search.google.com/search-console and sign in with the Google account that will own the site.
 2. Choose **Add property**, then **Domain** and enter `yourdomain.co.ke`. This covers `http`, `https` and `www` together.
-3. Google shows a TXT record. Add it at your domain registrar's DNS settings, wait a few minutes, then press **Verify**. (If you prefer **URL prefix** instead, enter the full address and use the HTML file method: put the file Google gives you in `web/public/`, rebuild and redeploy, then verify.)
+3. Google shows a TXT record. Add it at your domain registrar's DNS settings, wait a few minutes, then press **Verify**. (If you prefer **URL prefix** instead, enter the full address and use the HTML file method: put the file Google gives you in `client/public/`, rebuild and redeploy, then verify.)
 4. Open **Sitemaps** in the left menu. In "Add a new sitemap" enter `sitemap.xml` and press **Submit**. Do the same for `sitemap-listings.xml`. Both should show the status **Success** and a count of discovered pages. If one shows an error, open it and read the reason.
 5. Open **URL inspection**, paste `https://yourdomain.co.ke/`, wait for the result, press **Test live URL**, then **Request indexing**. Repeat for `https://yourdomain.co.ke/market`.
 6. In the same inspection, press **View tested page** and check the screenshot shows the page properly drawn.
@@ -82,6 +82,6 @@ Send `https://yourdomain.co.ke/` to yourself on WhatsApp and confirm the image, 
 
 ## When you add a page
 
-1. Add the route in `web/src/App.tsx` and call `usePageMeta` in the page.
+1. Add the route in `client/src/App.tsx` and call `usePageMeta` in the page.
 2. Add the pattern to `KNOWN_PAGES` in `api/src/web/serve-web.ts` (and to `PRIVATE_PAGES` if it is private), or the server will answer 404.
-3. If it is public, add it to `web/public/sitemap.xml`. If it is private, add it to `robots.txt`.
+3. If it is public, add it to `client/public/sitemap.xml`. If it is private, add it to `robots.txt`.
