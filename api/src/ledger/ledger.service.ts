@@ -14,7 +14,12 @@ export const ACCOUNTS = {
   COMMISSION_REVENUE: { code: 'COMMISSION_REVENUE', name: 'Platform service fees', type: 'REVENUE' as AccountType },
   BUYER_REFUNDS_PAYABLE: { code: 'BUYER_REFUNDS_PAYABLE', name: 'Refunds owed to buyers', type: 'LIABILITY' as AccountType },
 };
-export const sellerPayable = (sellerId: string) => ({ code: `SELLER_PAYABLE:${sellerId}`, name: 'Owed to farmer', type: 'LIABILITY' as AccountType, ownerId: sellerId });
+export const sellerPayable = (sellerId: string) => ({
+  code: `SELLER_PAYABLE:${sellerId}`,
+  name: 'Owed to farmer',
+  type: 'LIABILITY' as AccountType,
+  ownerId: sellerId,
+});
 
 export interface LedgerLine {
   account: { code: string; name: string; type: AccountType; ownerId?: string };

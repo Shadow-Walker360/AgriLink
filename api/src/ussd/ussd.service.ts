@@ -47,18 +47,22 @@ export class UssdService {
   /* ---------------- people without an account ---------------- */
 
   private async visitor(phone: string, s: string[]): Promise<string> {
-    if (s.length === 0) return con('Welcome to AgriLink\n1. Create farmer account\n2. Today\'s prices');
+    if (s.length === 0) return con("Welcome to AgriLink\n1. Create farmer account\n2. Today's prices");
     if (s[0] === '2') return this.prices(s.slice(1));
     if (s[0] !== '1') return end('Invalid choice. Dial again to start over.');
 
     if (s.length === 1) return con('Enter your full name:');
     if (s.length === 2) return con(`Which county are you in?\n${menu(USSD_COUNTIES)}`);
-    if (s.length === 3) return pick(USSD_COUNTIES, s[2]) ? con('Enter your sub-county, for example Chesumei:') : end('Invalid county. Dial again to start over.');
+    if (s.length === 3)
+      return pick(USSD_COUNTIES, s[2])
+        ? con('Enter your sub-county, for example Chesumei:')
+        : end('Invalid county. Dial again to start over.');
 
     const name = s[1].trim();
     const county = pick(USSD_COUNTIES, s[2]);
     const subCounty = s[3].trim();
-    if (name.length < 2 || name.length > 80 || !county || subCounty.length < 2 || subCounty.length > 60) return end('Details were not valid. Dial again to start over.');
+    if (name.length < 2 || name.length > 80 || !county || subCounty.length < 2 || subCounty.length > 60)
+      return end('Details were not valid. Dial again to start over.');
     await this.db.insert(users).values({ fullName: name, phone, role: 'FARMER', county, subCounty, ussdOnly: true }).onConflictDoNothing();
     return end(`Karibu ${name.split(' ')[0]}! Your AgriLink farmer account is ready. Dial again to sell produce.`);
   }
@@ -68,11 +72,16 @@ export class UssdService {
   private async farmer(user: typeof users.$inferSelect, s: string[]): Promise<string> {
     if (s.length === 0) return con(`AgriLink\n1. Sell produce\n2. My listings\n3. My orders\n4. Today's prices`);
     switch (s[0]) {
-      case '1': return this.sell(user, s.slice(1));
-      case '2': return this.myListings(user.id);
-      case '3': return this.myOrders(user.id);
-      case '4': return this.prices(s.slice(1));
-      default: return end('Invalid choice. Dial again to start over.');
+      case '1':
+        return this.sell(user, s.slice(1));
+      case '2':
+        return this.myListings(user.id);
+      case '3':
+        return this.myOrders(user.id);
+      case '4':
+        return this.prices(s.slice(1));
+      default:
+        return end('Invalid choice. Dial again to start over.');
     }
   }
 
@@ -91,21 +100,33 @@ export class UssdService {
     if (s.length === 4) return con(`Sell ${s[2]}kg ${crop} (${grade}) at KES ${s[3]}/kg?\n1. Confirm\n2. Cancel`);
     if (s[4] !== '1') return end('Cancelled. Nothing was listed.');
 
-    const created = await this.listings.create(user.id, { crop, grade, quantityKg: s[2], pricePerKg: s[3], county: user.county, subCounty: user.subCounty });
+    const created = await this.listings.create(user.id, {
+      crop,
+      grade,
+      quantityKg: s[2],
+      pricePerKg: s[3],
+      county: user.county,
+      subCounty: user.subCounty,
+    });
     return end(`Listed! ${s[2]}kg ${crop} at KES ${s[3]}/kg. Buyers can now send you offers. Ref ${created.id.slice(0, 6).toUpperCase()}`);
   }
 
   private async myListings(userId: string): Promise<string> {
     const rows = await this.db.select().from(listings).where(eq(listings.sellerId, userId)).orderBy(desc(listings.createdAt)).limit(4);
     if (rows.length === 0) return end('You have no listings yet. Choose 1 to sell produce.');
-    const lines = rows.map((l) => `${l.crop} ${dec(l.quantityKg).minus(l.reservedKg).minus(l.soldKg).toFixed(0)}kg @${dec(l.pricePerKg).toFixed(0)} ${l.status.toLowerCase()}`);
+    const lines = rows.map(
+      (l) =>
+        `${l.crop} ${dec(l.quantityKg).minus(l.reservedKg).minus(l.soldKg).toFixed(0)}kg @${dec(l.pricePerKg).toFixed(0)} ${l.status.toLowerCase()}`,
+    );
     return end(`Your listings:\n${lines.join('\n')}`);
   }
 
   private async myOrders(userId: string): Promise<string> {
     const rows = await this.db.select().from(orders).where(eq(orders.sellerId, userId)).orderBy(desc(orders.createdAt)).limit(4);
     if (rows.length === 0) return end('No orders yet. Buyers will send offers on your listings.');
-    const lines = rows.map((o) => `${o.orderNumber.slice(-6)} ${o.cropSnapshot} ${dec(o.quantityKg).toFixed(0)}kg ${o.status.toLowerCase().replace('_', ' ')}`);
+    const lines = rows.map(
+      (o) => `${o.orderNumber.slice(-6)} ${o.cropSnapshot} ${dec(o.quantityKg).toFixed(0)}kg ${o.status.toLowerCase().replace('_', ' ')}`,
+    );
     return end(`Your orders:\n${lines.join('\n')}`);
   }
 

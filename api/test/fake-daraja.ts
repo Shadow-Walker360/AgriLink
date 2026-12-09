@@ -78,7 +78,8 @@ export class FakeDaraja {
     if (body.BusinessShortCode !== this.o.shortcode) this.problems.push('bad shortcode');
 
     if (url.startsWith('/mpesa/stkpush/v1/processrequest')) {
-      if (body.TransactionType !== (this.o.transactionType ?? 'CustomerBuyGoodsOnline')) this.problems.push(`wrong transaction type ${body.TransactionType}`);
+      if (body.TransactionType !== (this.o.transactionType ?? 'CustomerBuyGoodsOnline'))
+        this.problems.push(`wrong transaction type ${body.TransactionType}`);
       if (body.PartyB !== this.o.till) this.problems.push('PartyB is not the till');
       if (!Number.isInteger(body.Amount) || body.Amount < 1) this.problems.push(`amount must be a whole number, got ${body.Amount}`);
       if (!/^254[17]\d{8}$/.test(String(body.PhoneNumber)) || body.PartyA !== body.PhoneNumber) this.problems.push('bad phone number');
@@ -87,7 +88,8 @@ export class FakeDaraja {
       if (!String(body.CallBackURL).startsWith('https://')) this.problems.push('callback must be https');
       this.pushes.push(body);
       if (this.pushMode === 'drop') return void req.socket.destroy();
-      if (this.pushMode === 'reject') return send(400, { requestId: 'x', errorCode: '400.002.02', errorMessage: 'Bad Request - Invalid PhoneNumber' });
+      if (this.pushMode === 'reject')
+        return send(400, { requestId: 'x', errorCode: '400.002.02', errorMessage: 'Bad Request - Invalid PhoneNumber' });
       this.seq += 1;
       return send(200, {
         MerchantRequestID: `mr-${this.seq}`,
@@ -102,7 +104,14 @@ export class FakeDaraja {
       this.queries.push(body.CheckoutRequestID);
       const r = this.results.get(body.CheckoutRequestID);
       if (!r) return send(500, { requestId: 'x', errorCode: '500.001.1001', errorMessage: 'The transaction is being processed' });
-      return send(200, { ResponseCode: '0', ResponseDescription: 'The service request has been accepted successfully', MerchantRequestID: 'mr', CheckoutRequestID: body.CheckoutRequestID, ResultCode: r.code, ResultDesc: r.desc });
+      return send(200, {
+        ResponseCode: '0',
+        ResponseDescription: 'The service request has been accepted successfully',
+        MerchantRequestID: 'mr',
+        CheckoutRequestID: body.CheckoutRequestID,
+        ResultCode: r.code,
+        ResultDesc: r.desc,
+      });
     }
     return send(404, {});
   }

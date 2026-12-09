@@ -108,7 +108,13 @@ export class AuthService {
         .update(users)
         .set({ failedLogins: lock ? 0 : failed, lockedUntil: lock, updatedAt: new Date() })
         .where(eq(users.id, user.id));
-      await this.audit.record({ actorId: user.id, action: lock ? 'auth.locked' : 'auth.failed', entityType: 'user', entityId: user.id, ip });
+      await this.audit.record({
+        actorId: user.id,
+        action: lock ? 'auth.locked' : 'auth.failed',
+        entityType: 'user',
+        entityId: user.id,
+        ip,
+      });
       throw invalid;
     }
     if (user.status !== 'ACTIVE') throw new ForbiddenException('This account is suspended. Contact support');
@@ -152,7 +158,11 @@ export class AuthService {
   }
 
   async logout(presented: string): Promise<void> {
-    const [row] = await this.db.select().from(refreshTokens).where(eq(refreshTokens.tokenHash, sha256(presented))).limit(1);
+    const [row] = await this.db
+      .select()
+      .from(refreshTokens)
+      .where(eq(refreshTokens.tokenHash, sha256(presented)))
+      .limit(1);
     if (!row) return;
     await this.db
       .update(refreshTokens)
@@ -160,7 +170,11 @@ export class AuthService {
       .where(and(eq(refreshTokens.familyId, row.familyId), isNull(refreshTokens.revokedAt)));
   }
 
-  private async issueTokens(user: UserRow, familyId: string = randomUUID(), executor: Pick<Database, 'insert'> = this.db): Promise<TokenPair> {
+  private async issueTokens(
+    user: UserRow,
+    familyId: string = randomUUID(),
+    executor: Pick<Database, 'insert'> = this.db,
+  ): Promise<TokenPair> {
     const refreshToken = randomBytes(32).toString('base64url');
     await executor.insert(refreshTokens).values({
       userId: user.id,

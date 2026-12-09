@@ -36,7 +36,10 @@ export class PaymentsReconciler implements OnApplicationBootstrap, OnApplication
 
   onApplicationBootstrap(): void {
     if (!this.env.jobsEnabled) return;
-    this.timer = setInterval(() => void this.runOnce().catch((e) => this.logger.error('Run failed', e instanceof Error ? e.stack : String(e))), 30_000);
+    this.timer = setInterval(
+      () => void this.runOnce().catch((e) => this.logger.error('Run failed', e instanceof Error ? e.stack : String(e))),
+      30_000,
+    );
     this.timer.unref();
   }
 
@@ -76,7 +79,11 @@ export class PaymentsReconciler implements OnApplicationBootstrap, OnApplication
       try {
         const q = await this.mpesa.stkQuery(p.checkoutRequestId);
         if (q.status === 'PROCESSING') continue;
-        const outcome = await this.payments.applyResult({ checkoutRequestId: p.checkoutRequestId, resultCode: q.resultCode, resultDesc: q.resultDesc });
+        const outcome = await this.payments.applyResult({
+          checkoutRequestId: p.checkoutRequestId,
+          resultCode: q.resultCode,
+          resultDesc: q.resultDesc,
+        });
         if (outcome !== 'ignored' && outcome !== 'unmatched') resolved += 1;
       } catch (err) {
         this.logger.warn(`Could not check payment ${p.id}: ${err instanceof Error ? err.message : err}`);
@@ -88,7 +95,11 @@ export class PaymentsReconciler implements OnApplicationBootstrap, OnApplication
   private async flagStuckCreated(): Promise<number> {
     const rows = await this.db
       .update(payments)
-      .set({ status: 'REQUIRES_REVIEW', failureReason: 'The request never reached Safaricom or its result was lost', updatedAt: new Date() })
+      .set({
+        status: 'REQUIRES_REVIEW',
+        failureReason: 'The request never reached Safaricom or its result was lost',
+        updatedAt: new Date(),
+      })
       .where(and(eq(payments.status, 'CREATED'), lt(payments.createdAt, new Date(Date.now() - STUCK_CREATED_AFTER_MS))))
       .returning({ id: payments.id });
     return rows.length;
@@ -104,7 +115,12 @@ export class PaymentsReconciler implements OnApplicationBootstrap, OnApplication
         and(
           eq(orders.status, 'AWAITING_PAYMENT'),
           lt(orders.createdAt, cutoff),
-          notExists(this.db.select({ x: payments.id }).from(payments).where(and(eq(payments.orderId, orders.id), inArray(payments.status, ['CREATED', 'PENDING', 'REQUIRES_REVIEW'])))),
+          notExists(
+            this.db
+              .select({ x: payments.id })
+              .from(payments)
+              .where(and(eq(payments.orderId, orders.id), inArray(payments.status, ['CREATED', 'PENDING', 'REQUIRES_REVIEW']))),
+          ),
         ),
       )
       .limit(100);

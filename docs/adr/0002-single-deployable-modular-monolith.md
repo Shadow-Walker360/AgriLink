@@ -9,7 +9,7 @@ The team is small, the product is early, and the target machines are modest. The
 ## Decision
 
 - One NestJS process containing all server modules, with one-way dependencies between them (see [architecture.md](../architecture.md)).
-- The same process serves the built web app (`web/dist`) and the API under `/api/v1`.
+- The same process serves the built web app (`client/dist`) and the API under `/api/v1`.
 - Background work runs in the same process, guarded by a database advisory lock so only one instance runs it.
 
 ## Consequences

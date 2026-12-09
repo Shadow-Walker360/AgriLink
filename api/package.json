@@ -13,7 +13,11 @@
     "typecheck": "tsc --noEmit",
     "migrate": "node dist/db/migrate.js",
     "create-admin": "ts-node src/db/create-admin.ts",
-    "create-admin:prod": "node dist/db/create-admin.js"
+    "create-admin:prod": "node dist/db/create-admin.js",
+    "test:unit": "jest --runInBand --testPathPattern=src/",
+    "test:e2e": "jest --runInBand --testPathPattern=test/ --testTimeout=120000",
+    "seed-demo": "ts-node src/db/seed-demo.ts",
+    "seed-demo:prod": "node dist/db/seed-demo.js"
   },
   "dependencies": {
     "@nestjs/common": "^11.2.12",
@@ -54,7 +58,7 @@
     "preset": "ts-jest",
     "testEnvironment": "node",
     "rootDir": ".",
-    "testRegex": "test/.*\\.spec\\.ts$",
+    "testRegex": "(src/.*\\.spec|test/.*\\.e2e-spec)\\.ts$",
     "testTimeout": 30000,
     "maxWorkers": 1
   },

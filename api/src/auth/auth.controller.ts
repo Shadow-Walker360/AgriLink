@@ -17,22 +17,32 @@ export class AuthController {
     @Inject(DB) private readonly db: Database,
   ) {}
 
-  @Public() @Throttle({ default: { limit: 10, ttl: 60_000 } }) @Post('register')
+  @Public()
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @Post('register')
   register(@Body() dto: RegisterDto, @Req() req: Request) {
     return this.auth.register(dto, req.ip);
   }
 
-  @Public() @Throttle({ default: { limit: 10, ttl: 60_000 } }) @HttpCode(200) @Post('login')
+  @Public()
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @HttpCode(200)
+  @Post('login')
   login(@Body() dto: LoginDto, @Req() req: Request) {
     return this.auth.login(dto, req.ip);
   }
 
-  @Public() @Throttle({ default: { limit: 30, ttl: 60_000 } }) @HttpCode(200) @Post('refresh')
+  @Public()
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
+  @HttpCode(200)
+  @Post('refresh')
   refresh(@Body() dto: RefreshDto) {
     return this.auth.refresh(dto.refreshToken);
   }
 
-  @Public() @HttpCode(204) @Post('logout')
+  @Public()
+  @HttpCode(204)
+  @Post('logout')
   async logout(@Body() dto: RefreshDto) {
     await this.auth.logout(dto.refreshToken);
   }

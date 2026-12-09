@@ -23,7 +23,7 @@ const UUID = '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-
 
 /**
  * Pages the web app knows. Anything else gets a real 404 status, so search engines do not treat every
- * mistyped address as a page. Keep this in step with web/src/App.tsx.
+ * mistyped address as a page. Keep this in step with client/src/App.tsx.
  */
 const KNOWN_PAGES: RegExp[] = [
   /^\/$/,
@@ -54,7 +54,8 @@ export function injectPageMeta(html: string, meta: { title: string; description:
   const t = escapeHtml(meta.title);
   const d = escapeHtml(meta.description);
   const u = escapeHtml(meta.url);
-  const set = (re: RegExp, value: string) => (source: string) => source.replace(re, (_m, open: string, close: string) => `${open}${value}${close}`);
+  const set = (re: RegExp, value: string) => (source: string) =>
+    source.replace(re, (_m, open: string, close: string) => `${open}${value}${close}`);
   return [
     (s: string) => s.replace(/<title>[^<]*<\/title>/, () => `<title>${t}</title>`),
     set(/(<meta name="description" content=")[^"]*(")/, d),
@@ -82,7 +83,9 @@ export function serveWebApp(app: NestExpressApplication, db: Database, opts: Web
 
   const indexHtml = withSite(readFileSync(indexFile, 'utf8'));
   const indexable = opts.indexable !== false;
-  const robots = indexable ? (readText('robots.txt') ?? `User-agent: *\nAllow: /\nSitemap: ${site}/sitemap.xml\n`) : 'User-agent: *\nDisallow: /\n';
+  const robots = indexable
+    ? (readText('robots.txt') ?? `User-agent: *\nAllow: /\nSitemap: ${site}/sitemap.xml\n`)
+    : 'User-agent: *\nDisallow: /\n';
   const sitemap = indexable ? readText('sitemap.xml') : null;
 
   if (!indexable) {
@@ -112,7 +115,10 @@ export function serveWebApp(app: NestExpressApplication, db: Database, opts: Web
         .orderBy(desc(listings.updatedAt))
         .limit(SITEMAP_LIMIT);
       const urls = rows
-        .map((r) => `  <url>\n    <loc>${escapeHtml(`${site}/listings/${r.id}`)}</loc>\n    <lastmod>${r.updatedAt.toISOString()}</lastmod>\n  </url>`)
+        .map(
+          (r) =>
+            `  <url>\n    <loc>${escapeHtml(`${site}/listings/${r.id}`)}</loc>\n    <lastmod>${r.updatedAt.toISOString()}</lastmod>\n  </url>`,
+        )
         .join('\n');
       res
         .type('application/xml')

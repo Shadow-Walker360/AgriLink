@@ -8,7 +8,7 @@ import { parseDatabaseSsl, poolConfig } from './pool-config';
 async function main() {
   const [name, rawPhone, password] = process.argv.slice(2);
   const phone = rawPhone ? normaliseKenyanPhone(rawPhone) : null;
-  if (!name || !phone || !password || password.length < 11) {
+  if (!name || !phone || !password || password.length < 12) {
     console.error('Usage: npm run create-admin -- "Full Name" 0712345678 "password of at least 12 characters"');
     process.exit(1);
   }

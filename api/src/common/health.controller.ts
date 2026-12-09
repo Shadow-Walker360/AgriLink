@@ -9,7 +9,8 @@ import { DB, Database } from '../db/db.module';
 export class HealthController {
   constructor(@Inject(DB) private readonly db: Database) {}
 
-  @Public() @Get()
+  @Public()
+  @Get()
   async check() {
     try {
       await this.db.execute(sql`select 1`);

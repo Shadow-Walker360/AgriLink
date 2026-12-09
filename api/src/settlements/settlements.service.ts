@@ -31,7 +31,13 @@ export class SettlementsService {
 
     const [settlement] = await tx
       .insert(settlements)
-      .values({ orderId: order.id, sellerId: order.sellerId, grossAmount: goods.plus(fee).toFixed(4), feeAmount: fee.toFixed(4), netAmount: goods.toFixed(4) })
+      .values({
+        orderId: order.id,
+        sellerId: order.sellerId,
+        grossAmount: goods.plus(fee).toFixed(4),
+        feeAmount: fee.toFixed(4),
+        netAmount: goods.toFixed(4),
+      })
       .returning();
 
     const lines = [
@@ -49,9 +55,22 @@ export class SettlementsService {
       lines,
     });
     if (refundDue.gt(0)) {
-      await this.refunds.createRow(tx, { orderId: order.id, buyerId: order.buyerId, amount: refundDue.toFixed(4), reason: 'Part of the order was not accepted' });
+      await this.refunds.createRow(tx, {
+        orderId: order.id,
+        buyerId: order.buyerId,
+        amount: refundDue.toFixed(4),
+        reason: 'Part of the order was not accepted',
+      });
     }
-    await this.audit.record({ action: 'settlement.created', entityType: 'settlement', entityId: settlement.id, metadata: { orderId: order.id, net: goods.toFixed(4), fee: fee.toFixed(4), refundDue: refundDue.toFixed(4) } }, tx);
+    await this.audit.record(
+      {
+        action: 'settlement.created',
+        entityType: 'settlement',
+        entityId: settlement.id,
+        metadata: { orderId: order.id, net: goods.toFixed(4), fee: fee.toFixed(4), refundDue: refundDue.toFixed(4) },
+      },
+      tx,
+    );
     return settlement;
   }
 
@@ -72,7 +91,11 @@ export class SettlementsService {
     const [settlement] = await tx.select().from(settlements).where(eq(settlements.id, id)).for('update').limit(1);
     if (!settlement) throw new NotFoundException('Settlement not found');
     if (settlement.status !== 'PENDING_APPROVAL') throw new ConflictException('This settlement is already paid out');
-    const open = await tx.select({ id: disputes.id }).from(disputes).where(and(eq(disputes.orderId, settlement.orderId), eq(disputes.status, 'OPEN'))).limit(1);
+    const open = await tx
+      .select({ id: disputes.id })
+      .from(disputes)
+      .where(and(eq(disputes.orderId, settlement.orderId), eq(disputes.status, 'OPEN')))
+      .limit(1);
     if (open.length > 0) throw new ConflictException('There is an open dispute on this order');
 
     const [done] = await tx
@@ -92,7 +115,10 @@ export class SettlementsService {
         { account: ACCOUNTS.MPESA_CLEARING, credit: settlement.netAmount },
       ],
     });
-    await this.audit.record({ actorId: adminId, action: 'settlement.paid', entityType: 'settlement', entityId: id, metadata: { payoutReference } }, tx);
+    await this.audit.record(
+      { actorId: adminId, action: 'settlement.paid', entityType: 'settlement', entityId: id, metadata: { payoutReference } },
+      tx,
+    );
     return done;
   }
 }

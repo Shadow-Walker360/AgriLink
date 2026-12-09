@@ -14,7 +14,8 @@ export class MarketController {
   constructor(private readonly market: MarketService) {}
 
   /** Completed-sale prices and current asking prices, kept apart because they mean different things. */
-  @Public() @Get('prices')
+  @Public()
+  @Get('prices')
   prices(@Query() q: PricesQuery) {
     return this.market.prices(q);
   }

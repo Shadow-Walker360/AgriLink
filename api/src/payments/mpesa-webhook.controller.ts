@@ -40,7 +40,9 @@ export class MpesaWebhookController {
    * Safaricom does not sign callbacks, so the URL carries a secret and, when configured, the sender's IP is checked.
    * A "success" is never trusted on its own: it is confirmed with a query to Safaricom before money is recorded.
    */
-  @Public() @HttpCode(200) @Post(':secret')
+  @Public()
+  @HttpCode(200)
+  @Post(':secret')
   async callback(@Param('secret') secret: string, @Body() body: StkCallbackBody, @Req() req: Request) {
     const expected = this.mpesa.callbackSecret;
     if (!expected || !safeEqual(secret, expected)) throw new NotFoundException();
@@ -76,7 +78,10 @@ export class MpesaWebhookController {
         amount: items.has('Amount') ? String(items.get('Amount')) : undefined,
         receipt: items.has('MpesaReceiptNumber') ? String(items.get('MpesaReceiptNumber')) : undefined,
       });
-      if (outcome === 'unmatched') this.logger.error(`Callback for ${cb.CheckoutRequestID} matches no payment. Money may have been received. Check the provider events`);
+      if (outcome === 'unmatched')
+        this.logger.error(
+          `Callback for ${cb.CheckoutRequestID} matches no payment. Money may have been received. Check the provider events`,
+        );
     } catch (err) {
       // Never tell Safaricom to retry forever; the re-check job and the stored event cover recovery.
       this.logger.error(`Callback handling failed for ${cb.CheckoutRequestID}`, err instanceof Error ? err.stack : String(err));

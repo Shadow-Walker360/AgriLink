@@ -1,4 +1,12 @@
-import { BadRequestException, ConflictException, Inject, Injectable, Logger, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Inject,
+  Injectable,
+  Logger,
+  NotFoundException,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import { randomUUID } from 'crypto';
 import { and, eq, inArray, lt } from 'drizzle-orm';
 import { AuditService } from '../audit/audit.service';
@@ -93,7 +101,8 @@ export class PaymentsService {
         .from(payments)
         .where(and(eq(payments.orderId, orderId), inArray(payments.status, ['CREATED', 'PENDING'])))
         .limit(1);
-      if (active.length > 0) throw new ConflictException('A payment request is already waiting. Check your phone, or try again in a minute');
+      if (active.length > 0)
+        throw new ConflictException('A payment request is already waiting. Check your phone, or try again in a minute');
 
       const id = randomUUID();
       const [row] = await tx
@@ -109,7 +118,10 @@ export class PaymentsService {
           currency: order.currency,
         })
         .returning();
-      await this.audit.record({ actorId: buyerId, action: 'payment.initiated', entityType: 'payment', entityId: id, metadata: { orderId } }, tx);
+      await this.audit.record(
+        { actorId: buyerId, action: 'payment.initiated', entityType: 'payment', entityId: id, metadata: { orderId } },
+        tx,
+      );
       return { row, orderNumber: order.orderNumber };
     });
 
@@ -140,7 +152,10 @@ export class PaymentsService {
         .returning();
       await this.audit.recordTransition('payment', updated.id, 'CREATED', status, buyerId, reason);
       this.logger.error(`STK push for payment ${updated.id} ended as ${status}: ${reason}`);
-      if (unknown) throw new ServiceUnavailableException('We could not confirm your payment request. Check your phone and M-Pesa messages before trying again; we are checking on our side');
+      if (unknown)
+        throw new ServiceUnavailableException(
+          'We could not confirm your payment request. Check your phone and M-Pesa messages before trying again; we are checking on our side',
+        );
       throw new BadRequestException(unknown ? 'Payment could not be started' : `Payment could not be started: ${reason}`);
     }
   }
@@ -170,7 +185,12 @@ export class PaymentsService {
   async applyResult(result: CallbackResult, options: { allowReview?: boolean } = {}): Promise<ApplyOutcome> {
     const success = result.resultCode === '0';
     return this.db.transaction(async (tx): Promise<ApplyOutcome> => {
-      const [payment] = await tx.select().from(payments).where(eq(payments.checkoutRequestId, result.checkoutRequestId)).for('update').limit(1);
+      const [payment] = await tx
+        .select()
+        .from(payments)
+        .where(eq(payments.checkoutRequestId, result.checkoutRequestId))
+        .for('update')
+        .limit(1);
       if (!payment) return 'unmatched';
 
       if (!success) {
@@ -179,20 +199,43 @@ export class PaymentsService {
           .update(payments)
           .set({ status: 'FAILED', failureReason: failureText(result.resultCode, result.resultDesc), updatedAt: new Date() })
           .where(eq(payments.id, payment.id));
-        await this.audit.recordTransition('payment', payment.id, payment.status, 'FAILED', null, `${result.resultCode} ${result.resultDesc}`, tx);
+        await this.audit.recordTransition(
+          'payment',
+          payment.id,
+          payment.status,
+          'FAILED',
+          null,
+          `${result.resultCode} ${result.resultDesc}`,
+          tx,
+        );
         return 'failed';
       }
 
       // A late success on an expired payment is still real money, so EXPIRED is accepted here.
-      const acceptable = payment.status === 'PENDING' || payment.status === 'EXPIRED' || (options.allowReview === true && payment.status === 'REQUIRES_REVIEW');
+      const acceptable =
+        payment.status === 'PENDING' ||
+        payment.status === 'EXPIRED' ||
+        (options.allowReview === true && payment.status === 'REQUIRES_REVIEW');
       if (!acceptable) return 'ignored';
 
       if (result.amount !== undefined && !dec(result.amount).eq(payment.amount)) {
         await tx
           .update(payments)
-          .set({ status: 'REQUIRES_REVIEW', failureReason: `Amount mismatch: expected ${payment.amount}, received ${result.amount}`, updatedAt: new Date() })
+          .set({
+            status: 'REQUIRES_REVIEW',
+            failureReason: `Amount mismatch: expected ${payment.amount}, received ${result.amount}`,
+            updatedAt: new Date(),
+          })
           .where(eq(payments.id, payment.id));
-        await this.audit.record({ action: 'payment.amount_mismatch', entityType: 'payment', entityId: payment.id, metadata: { expected: payment.amount, received: result.amount } }, tx);
+        await this.audit.record(
+          {
+            action: 'payment.amount_mismatch',
+            entityType: 'payment',
+            entityId: payment.id,
+            metadata: { expected: payment.amount, received: result.amount },
+          },
+          tx,
+        );
         return 'needs_review';
       }
 
@@ -221,7 +264,15 @@ export class PaymentsService {
           { account: ACCOUNTS.ORDER_FUNDS_HELD, credit: payment.amount },
         ],
       });
-      await this.audit.recordTransition('payment', payment.id, payment.status, orderStillOpen ? 'SUCCEEDED' : 'REFUND_PENDING', null, result.receipt, tx);
+      await this.audit.recordTransition(
+        'payment',
+        payment.id,
+        payment.status,
+        orderStillOpen ? 'SUCCEEDED' : 'REFUND_PENDING',
+        null,
+        result.receipt,
+        tx,
+      );
 
       if (!orderStillOpen) {
         await this.refunds.queue(tx, {
@@ -260,11 +311,23 @@ export class PaymentsService {
     if (payment.status !== 'REQUIRES_REVIEW') throw new ConflictException('This payment is not waiting for review');
     if (action === 'CONFIRM') {
       if (!receipt) throw new BadRequestException('Enter the M-Pesa receipt number from the till statement');
-      const outcome = await this.applyResult({ checkoutRequestId: payment.checkoutRequestId, resultCode: '0', resultDesc: note, receipt }, { allowReview: true });
-      await this.audit.record({ actorId: adminId, action: 'payment.review_confirmed', entityType: 'payment', entityId: paymentId, metadata: { receipt, note, outcome } });
+      const outcome = await this.applyResult(
+        { checkoutRequestId: payment.checkoutRequestId, resultCode: '0', resultDesc: note, receipt },
+        { allowReview: true },
+      );
+      await this.audit.record({
+        actorId: adminId,
+        action: 'payment.review_confirmed',
+        entityType: 'payment',
+        entityId: paymentId,
+        metadata: { receipt, note, outcome },
+      });
       return { outcome };
     }
-    await this.db.update(payments).set({ status: 'FAILED', failureReason: `Rejected after review: ${note}`, updatedAt: new Date() }).where(eq(payments.id, paymentId));
+    await this.db
+      .update(payments)
+      .set({ status: 'FAILED', failureReason: `Rejected after review: ${note}`, updatedAt: new Date() })
+      .where(eq(payments.id, paymentId));
     await this.audit.recordTransition('payment', paymentId, 'REQUIRES_REVIEW', 'FAILED', adminId, note);
     return { outcome: 'failed' as const };
   }
@@ -279,5 +342,4 @@ export class PaymentsService {
     for (const r of rows) await this.audit.recordTransition('payment', r.id, 'PENDING', 'EXPIRED', null, 'timed out');
     return rows.length;
   }
-
 }
